@@ -15,6 +15,12 @@
   --pixel-orange: #eb865f;
   --pixel-red: #df667c;
   --pixel-blue: #65a8d8;
+  --pixel-label-purple: #5842a6;
+  --pixel-label-orange: #a95037;
+  --pixel-label-blue: #3f719b;
+  --pixel-label-red: #a63e52;
+  --pixel-floor-ink: #201b32;
+  --pixel-floor-muted: #4d4263;
   --pixel-shadow: rgba(53, 35, 89, 0.14);
 }
 
@@ -113,6 +119,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 .summary-card strong { display: block; font-size: 17px; line-height: 1.05; }
 .summary-card small { display: block; margin-top: 3px; color: var(--pixel-muted); font-size: 11px; }
 .last-sync { margin-left: auto; color: var(--pixel-muted); font-size: 11px; }
+.last-sync.stale { color: var(--pixel-orange); }
 .team-board {
   display: flex;
   align-items: center;
@@ -136,11 +143,15 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   padding: 5px 9px;
   color: var(--pixel-ink);
   background: color-mix(in srgb, var(--surface, #fff) 86%, #8167d8 14%);
   border: 1px solid rgba(129, 103, 216, .22);
   border-radius: 999px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .team-chip i { color: var(--pixel-purple); font-size: 9px; font-style: normal; }
 .team-empty { color: var(--pixel-muted); }
@@ -252,6 +263,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 .employee.state-failed::before { background: var(--pixel-red); }
 
 .employee-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.employee-head > div { min-width: 0; flex: 1; }
 .employee-name {
   overflow: hidden;
   margin: 0;
@@ -263,7 +275,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 }
 .employee-title {
   overflow: hidden;
-  max-width: 150px;
+  max-width: 100%;
   margin: 3px 0 0;
   color: var(--pixel-muted);
   opacity: .9;
@@ -275,13 +287,13 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   flex: none;
   padding: 3px 6px;
   color: #fff;
-  background: var(--pixel-purple);
+  background: var(--pixel-label-purple);
   font-size: 9px;
   font-weight: 800;
 }
-.state-waiting .state-label { background: var(--pixel-orange); }
-.state-idle .state-label { background: var(--pixel-blue); }
-.state-failed .state-label { background: var(--pixel-red); }
+.state-waiting .state-label { background: var(--pixel-label-orange); }
+.state-idle .state-label { background: var(--pixel-label-blue); }
+.state-failed .state-label { background: var(--pixel-label-red); }
 
 .scene {
   position: relative;
@@ -421,6 +433,19 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 .state-failed .avatar { transform: rotate(8deg) translateY(5px); }
 .state-failed .avatar-body { background: var(--pixel-red); }
 .state-failed .monitor { opacity: .55; }
+.state-failed .scene::after {
+  position: absolute;
+  left: 41px;
+  top: 2px;
+  width: 7px;
+  height: 7px;
+  background: #8e789f;
+  box-shadow: 7px -7px 0 #aa91b6, 13px -2px 0 #8e789f;
+  content: "";
+  animation: smoke 1.4s ease-in-out infinite;
+}
+.state-interrupted .avatar { transform: rotate(78deg) translate(8px, 4px); transform-origin: bottom left; }
+.state-interrupted .monitor { opacity: .35; }
 .state-starting .avatar { animation: boot 0.9s steps(2, end) infinite; }
 .state-starting .monitor { box-shadow: inset 0 0 0 3px var(--pixel-yellow); animation: blink 1s steps(2, end) infinite; }
 
@@ -433,8 +458,8 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   text-align: center;
 }
 .empty-art { margin-bottom: 12px; color: var(--pixel-purple); font-size: 42px; }
-.empty strong { display: block; color: var(--pixel-ink); font-size: 15px; }
-.empty span { display: block; margin-top: 6px; font-size: 12px; }
+.empty strong { display: block; color: var(--pixel-floor-ink); font-size: 15px; }
+.empty span { display: block; margin-top: 6px; color: var(--pixel-floor-muted); font-size: 12px; }
 
 .office-footer {
   flex-wrap: wrap;
@@ -463,6 +488,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 @keyframes boot { 50% { opacity: .4; } }
 @keyframes blink { 50% { opacity: .25; } }
 @keyframes sip { 50% { transform: translateY(-3px); } }
+@keyframes smoke { 50% { opacity: .35; transform: translate(5px, -7px) scale(1.2); } }
 
 @media (max-width: 700px) {
   .shell { padding: 18px 14px 30px; }

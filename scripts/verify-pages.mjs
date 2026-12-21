@@ -36,24 +36,43 @@ const waitFor = (id) => new Promise((resolve, reject) => {
           teams: [{ id: 'team-1', name: 'Pixel Builders' }],
         } })
       } else if (message.method === 'conversations.list') {
+        const offset = message.params?.offset ?? 0
+        const conversation = offset === 0
+          ? {
+              id: 'conversation-1',
+              title: 'Pixel office smoke test',
+              agent: 'codex',
+              profileName: null,
+              projects: [],
+              taskId: null,
+              routineId: null,
+              state: 'running',
+              lastTurn: null,
+              archived: false,
+              pinned: false,
+              source: null,
+              createdAt: 1,
+              updatedAt: 2,
+            }
+          : {
+              id: 'conversation-2',
+              title: 'Pixel office second page',
+              agent: 'codex',
+              profileName: null,
+              projects: [],
+              taskId: null,
+              routineId: null,
+              state: 'idle',
+              lastTurn: 'completed',
+              archived: false,
+              pinned: false,
+              source: null,
+              createdAt: 2,
+              updatedAt: 3,
+            }
         send({ type: 'hostResult', id: message.id, result: {
-          conversations: [{
-            id: 'conversation-1',
-            title: 'Pixel office smoke test',
-            agent: 'codex',
-            profileName: null,
-            projects: [],
-            taskId: null,
-            routineId: null,
-            state: 'running',
-            lastTurn: null,
-            archived: false,
-            pinned: false,
-            source: null,
-            createdAt: 1,
-            updatedAt: 2,
-          }],
-          total: 1,
+          conversations: [conversation],
+          total: 2,
         } })
       } else {
         reject(new Error('Unexpected host method: ' + message.method))
@@ -86,7 +105,8 @@ try {
   })
   const answer = await page
   assert.equal(answer.type, 'result', JSON.stringify(answer))
-  assert.equal(answer.result.result.total, 1)
+  assert.equal(answer.result.result.total, 2)
+  assert.equal(answer.result.result.conversations.length, 2)
   assert.equal(answer.result.result.conversations[0].agentLabel, 'Codex')
   assert.deepEqual(answer.result.result.teams, [{ id: 'team-1', name: 'Pixel Builders' }])
   console.log('Pixel office backend smoke test OK')

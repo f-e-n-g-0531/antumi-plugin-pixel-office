@@ -2,12 +2,29 @@ import { runPlugin, type PluginPageContext } from '@antumi/plugin-sdk'
 import manifest from '../manifest.json' with { type: 'json' }
 
 async function getOfficeState(_params: unknown, context: PluginPageContext) {
-  const [agentData, conversationData] = await Promise.all([
+  const [agentData, firstConversationPage] = await Promise.all([
     context.host.call('agents.list', {}),
-    context.host.call('conversations.list', { tasks: true, archived: false, limit: 100 }),
+    context.host.call('conversations.list', { tasks: true, archived: false, limit: 200, offset: 0 }),
   ])
   const agents = Array.isArray(agentData.agents) ? agentData.agents : []
-  const conversations = Array.isArray(conversationData.conversations) ? conversationData.conversations : []
+  const conversations = Array.isArray(firstConversationPage.conversations) ? [...firstConversationPage.conversations] : []
+  const reportedTotal = typeof firstConversationPage.total === 'number' ? firstConversationPage.total : conversations.length
+  let offset = conversations.length
+  while (conversations.length < reportedTotal && conversations.length > 0) {
+    const nextPage = await context.host.call('conversations.list', {
+      tasks: true,
+      archived: false,
+      limit: 200,
+      offset,
+    })
+    const nextConversations = Array.isArray(nextPage.conversations) ? nextPage.conversations : []
+    if (nextConversations.length === 0) break
+    const knownIds = new Set(conversations.map((conversation) => conversation.id))
+    const uniqueConversations = nextConversations.filter((conversation) => !knownIds.has(conversation.id))
+    if (uniqueConversations.length === 0) break
+    conversations.push(...uniqueConversations)
+    offset += nextConversations.length
+  }
   const teams = Array.isArray(agentData.teams)
     ? agentData.teams.filter((team) => team && typeof team.id === 'string' && typeof team.name === 'string')
     : []
@@ -25,7 +42,7 @@ async function getOfficeState(_params: unknown, context: PluginPageContext) {
   return {
     generatedAt: Date.now(),
     conversations: visibleConversations,
-    total: typeof conversationData.total === 'number' ? conversationData.total : visibleConversations.length,
+    total: reportedTotal,
     availableAgents: agents.filter((agent) => !agent.disabled).map((agent) => ({
       kind: agent.kind,
       label: agent.label,

@@ -168,6 +168,10 @@ const render = (state: OfficeState) => {
 const showError = (error: unknown) => {
   notice.textContent = text('暂时无法读取会话状态。请稍后重试。', 'Could not read conversation status. Try again shortly.')
   notice.className = 'notice error'
+  lastSync.textContent = latestState
+    ? text('同步失败 · 显示上次数据', 'Sync failed · showing last data')
+    : text('同步失败 · 等待重试', 'Sync failed · waiting to retry')
+  lastSync.className = 'last-sync stale'
   console.error(error)
 }
 
@@ -177,6 +181,7 @@ const load = async () => {
   try {
     const state = await host.call<OfficeState>('getOfficeState')
     render(state)
+    lastSync.className = 'last-sync'
     renderClock()
   } catch (error) {
     showError(error)
