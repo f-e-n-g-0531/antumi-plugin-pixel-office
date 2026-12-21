@@ -37,6 +37,24 @@ let host: PageHost
 let refreshTimer: number | undefined
 
 const text = (zh: string, en: string): string => host.locale === 'en' ? en : zh
+const setStaticText = () => {
+  const values: Record<string, string> = {
+    title: text('AI 像素办公室', 'AI Pixel Office'),
+    liveText: text('实时同步', 'Live sync'),
+    refresh: text('刷新', 'Refresh'),
+    activeLabel: text('正在工作', 'Working now'),
+    waitingLabel: text('等待输入', 'Waiting for input'),
+    staffLabel: text('办公室员工', 'Office staff'),
+    floorLabel: text('第 01 层 · 协作区', 'FLOOR 01 · COLLAB ZONE'),
+    roomTitle: text('今天也要交付', 'Ship something today'),
+    legendRunning: text('工作中', 'Working'),
+    legendWaiting: text('等待处理', 'Waiting'),
+    legendIdle: text('空闲', 'Idle'),
+    legendNote: text('页面只显示插件可读取的普通会话', 'Only readable regular conversations appear here'),
+  }
+  for (const [id, value] of Object.entries(values)) byId<HTMLElement>(id).textContent = value
+  document.documentElement.lang = host.locale === 'en' ? 'en' : 'zh-CN'
+}
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[character] ?? character))
@@ -94,7 +112,8 @@ const render = (state: OfficeState) => {
   const waiting = state.conversations.filter((conversation) => conversation.state === 'waiting').length
   activeCount.textContent = String(active)
   waitingCount.textContent = String(waiting)
-  staffCount.textContent = String(state.availableAgents.length)
+  // Keep this number aligned with the employee cards shown below.
+  staffCount.textContent = String(state.conversations.length)
   lastSync.textContent = text(`刚刚同步 · ${state.total} 个会话`, `Synced just now · ${state.total} conversations`)
   if (conversations.length === 0) {
     office.innerHTML = `<div class="empty"><div><div class="empty-art">⌂</div><strong>${text('办公室还很安静', 'The office is quiet')}</strong><span>${text('启动一个会话后，智能体会出现在这里。', 'Start a conversation and an agent will appear here.')}</span></div></div>`
@@ -135,6 +154,7 @@ const onPageEvent = () => scheduleLoad()
 
 const main = async () => {
   host = await connect()
+  setStaticText()
   refreshButton.addEventListener('click', () => void load())
   host.on('conversation.created', onPageEvent)
   host.on('conversation.archived', onPageEvent)
