@@ -51,7 +51,22 @@
           <span class="floor-label" id="floorLabel">第 01 层 · 协作区</span>
           <h2 id="roomTitle">今天也要交付</h2>
         </div>
-        <span class="clock" id="clock"></span>
+        <div class="office-tools">
+          <label class="filter-control">
+            <span id="statusFilterLabel">显示</span>
+            <select id="statusFilter">
+              <option value="all">全部</option>
+              <option value="active">工作中</option>
+              <option value="waiting">等待处理</option>
+              <option value="idle">空闲</option>
+            </select>
+          </label>
+          <label class="search-control">
+            <span class="sr-only" id="searchLabel">搜索员工或会话</span>
+            <input id="searchInput" type="search" autocomplete="off" placeholder="搜索员工或会话" />
+          </label>
+          <span class="clock" id="clock"></span>
+        </div>
       </div>
       <div class="office" id="office" aria-live="polite"></div>
       <div class="office-footer">

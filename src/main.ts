@@ -6,8 +6,13 @@ async function getOfficeState(_params: unknown, context: PluginPageContext) {
     context.host.call('agents.list', {}),
     context.host.call('conversations.list', { tasks: true, archived: false, limit: 100 }),
   ])
-  const labels = new Map(agentData.agents.map((agent) => [agent.kind, agent.label]))
-  const conversations = conversationData.conversations.map((conversation) => ({
+  const agents = Array.isArray(agentData.agents) ? agentData.agents : []
+  const conversations = Array.isArray(conversationData.conversations) ? conversationData.conversations : []
+  const teams = Array.isArray(agentData.teams)
+    ? agentData.teams.filter((team) => team && typeof team.id === 'string' && typeof team.name === 'string')
+    : []
+  const labels = new Map(agents.map((agent) => [agent.kind, agent.label]))
+  const visibleConversations = conversations.map((conversation) => ({
     id: conversation.id,
     title: conversation.title,
     agent: conversation.agent,
@@ -19,14 +24,14 @@ async function getOfficeState(_params: unknown, context: PluginPageContext) {
   }))
   return {
     generatedAt: Date.now(),
-    conversations,
-    total: conversationData.total,
-    availableAgents: agentData.agents.filter((agent) => !agent.disabled).map((agent) => ({
+    conversations: visibleConversations,
+    total: typeof conversationData.total === 'number' ? conversationData.total : visibleConversations.length,
+    availableAgents: agents.filter((agent) => !agent.disabled).map((agent) => ({
       kind: agent.kind,
       label: agent.label,
       ready: agent.ready,
     })),
-    teams: agentData.teams,
+    teams,
   }
 }
 

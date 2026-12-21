@@ -15,7 +15,7 @@ for (const file of ['page/index.html', 'page/page.css', 'page/page.js', 'main.mj
   assert.ok(archive[file], 'missing packaged file: ' + file)
 }
 const html = strFromU8(archive['page/index.html'])
-for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard']) {
+for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard', 'statusFilter', 'searchInput']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 console.log('Packaged pixel office page OK')
