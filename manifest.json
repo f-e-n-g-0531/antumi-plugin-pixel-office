@@ -1,12 +1,12 @@
 {
   "id": "pixel-office.ai",
-  "version": "0.2.0",
-  "name": "AI 像素办公室",
-  "description": "在像素办公室里实时查看 Antumi 智能体的工作状态。",
+  "version": "0.2.1",
+  "name": "AI 办公室",
+  "description": "在办公室里实时查看 Antumi 智能体的工作状态。",
   "translations": {
     "en": {
-      "name": "AI Pixel Office",
-      "description": "Watch Antumi agents work in a pixel-art office in real time."
+      "name": "AI Office",
+      "description": "Watch Antumi agents work in the office in real time."
     }
   },
   "icon": {
@@ -19,10 +19,10 @@
     "pages": [
       {
         "id": "pixel-office",
-        "label": "像素办公室",
+        "label": "办公室",
         "translations": {
           "en": {
-            "label": "Pixel Office"
+            "label": "Office"
           }
         },
         "entry": "page/index.html",

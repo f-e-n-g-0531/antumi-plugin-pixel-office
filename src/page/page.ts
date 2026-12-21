@@ -47,7 +47,7 @@ let latestState: OfficeState | undefined
 const text = (zh: string, en: string): string => host.locale === 'en' ? en : zh
 const setStaticText = () => {
   const values: Record<string, string> = {
-    title: text('AI 像素办公室', 'AI Pixel Office'),
+    title: text('AI 办公室', 'AI Office'),
     liveText: text('实时同步', 'Live sync'),
     refresh: text('刷新', 'Refresh'),
     activeLabel: text('正在工作', 'Working now'),

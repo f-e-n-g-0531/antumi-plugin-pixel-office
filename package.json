@@ -1,6 +1,6 @@
 {
   "name": "antumi-plugin-pixel-office",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A pixel-art office that shows Antumi agents at work in real time",
   "private": true,
   "type": "module",
