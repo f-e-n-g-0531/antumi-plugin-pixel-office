@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json --noEmit",
     "build": "node scripts/build.mjs",
     "check": "npm run typecheck && npm run build",
-    "test:host": "node scripts/verify-pages.mjs"
+    "test:host": "node scripts/verify-pages.mjs",
+    "test:market": "node scripts/verify-market.mjs"
   },
   "dependencies": {
     "@antumi/plugin-sdk": "^0.15.1"

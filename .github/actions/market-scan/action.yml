@@ -1,5 +1,5 @@
-name: Scan Freefall release ZIP
-description: Check the built ZIP against the official Antumi market rules and listing format
+name: Scan plugin release ZIP
+description: Check the built ZIP against the official Antumi market rules
 runs:
   using: composite
   steps:
