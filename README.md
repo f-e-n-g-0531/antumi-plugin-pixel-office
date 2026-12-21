@@ -16,7 +16,7 @@ AI 像素办公室是一个独立的 Antumi 插件。它把可读取的普通会
     npm install
     npm run check
 
-构建结果在 dist/plugin/，ZIP 在 dist/antumi-plugin-pixel-office-0.1.1.zip。
+构建结果在 dist/plugin/，ZIP 在 dist/antumi-plugin-pixel-office-0.1.2.zip。
 
 在 Antumi 的「设置 → 插件 → 开发者模式」里加载 dist/plugin/，或从其他位置安装生成的 ZIP。
 

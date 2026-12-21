@@ -26,6 +26,7 @@ async function getOfficeState(_params: unknown, context: PluginPageContext) {
       label: agent.label,
       ready: agent.ready,
     })),
+    teams: agentData.teams,
   }
 }
 

@@ -16,6 +16,7 @@ type OfficeState = {
   conversations: OfficeConversation[]
   total: number
   availableAgents: { kind: string; label: string; ready: boolean }[]
+  teams: { id: string; name: string }[]
 }
 
 const byId = <T extends HTMLElement>(id: string): T => {
@@ -30,8 +31,10 @@ const notice = byId<HTMLParagraphElement>('notice')
 const activeCount = byId<HTMLElement>('activeCount')
 const waitingCount = byId<HTMLElement>('waitingCount')
 const staffCount = byId<HTMLElement>('staffCount')
+const teamCount = byId<HTMLElement>('teamCount')
 const lastSync = byId<HTMLElement>('lastSync')
 const clock = byId<HTMLElement>('clock')
+const teamBoard = byId<HTMLElement>('teamBoard')
 
 let host: PageHost
 let refreshTimer: number | undefined
@@ -45,6 +48,7 @@ const setStaticText = () => {
     activeLabel: text('正在工作', 'Working now'),
     waitingLabel: text('等待输入', 'Waiting for input'),
     staffLabel: text('办公室员工', 'Office staff'),
+    teamLabel: text('团队', 'Teams'),
     floorLabel: text('第 01 层 · 协作区', 'FLOOR 01 · COLLAB ZONE'),
     roomTitle: text('今天也要交付', 'Ship something today'),
     legendRunning: text('工作中', 'Working'),
@@ -80,11 +84,12 @@ const statusOrder: Record<keyof typeof labels, number> = {
 }
 
 const colorNames = ['#8167d8', '#d56d90', '#5da6d4', '#d89353', '#5aaf91', '#8672b9']
+const skinNames = ['#ffd0a8', '#f3b38b', '#f6c99e', '#e5a77b']
 
 const employeeHtml = (conversation: OfficeConversation, index: number): string => {
   const status = statusOf(conversation)
   const title = conversation.title.trim() || text('未命名会话', 'Untitled conversation')
-  return `<article class="employee state-${status}" style="--shirt:${colorNames[index % colorNames.length]};--hair:${colorNames[(index + 2) % colorNames.length]}" title="${escapeHtml(title)}">
+  return `<article class="employee state-${status}" style="--shirt:${colorNames[index % colorNames.length]};--hair:${colorNames[(index + 2) % colorNames.length]};--skin:${skinNames[index % skinNames.length]}" title="${escapeHtml(title)}">
     <div class="employee-head">
       <div>
         <p class="employee-name">${escapeHtml(conversation.agentLabel)}</p>
@@ -93,8 +98,8 @@ const employeeHtml = (conversation: OfficeConversation, index: number): string =
       <span class="state-label">${labels[status]()}</span>
     </div>
     <div class="scene" aria-hidden="true">
-      <div class="avatar"><span class="avatar-head"></span><span class="avatar-body"></span></div>
-      <div class="desk"><span class="monitor"></span><span class="cup"></span></div>
+      <div class="avatar"><span class="avatar-head"></span><span class="avatar-body"></span><span class="avatar-legs"></span></div>
+      <div class="desk"><span class="monitor"></span><span class="cup"></span><span class="desk-light"></span></div>
     </div>
   </article>`
 }
@@ -114,7 +119,11 @@ const render = (state: OfficeState) => {
   waitingCount.textContent = String(waiting)
   // Keep this number aligned with the employee cards shown below.
   staffCount.textContent = String(state.conversations.length)
-  lastSync.textContent = text(`刚刚同步 · ${state.total} 个会话`, `Synced just now · ${state.total} conversations`)
+  teamCount.textContent = String(state.teams.length)
+  lastSync.textContent = text(`刚刚同步 · ${state.total} 个会话 · ${state.teams.length} 个团队`, `Synced just now · ${state.total} conversations · ${state.teams.length} teams`)
+  teamBoard.innerHTML = state.teams.length === 0
+    ? ''
+    : `<span class="team-board-label">${text('协作团队', 'Teams')}</span>${state.teams.map((team) => `<span class="team-chip"><i>◆</i>${escapeHtml(team.name)}</span>`).join('')}`
   if (conversations.length === 0) {
     office.innerHTML = `<div class="empty"><div><div class="empty-art">⌂</div><strong>${text('办公室还很安静', 'The office is quiet')}</strong><span>${text('启动一个会话后，智能体会出现在这里。', 'Start a conversation and an agent will appear here.')}</span></div></div>`
   } else {

@@ -15,7 +15,7 @@ for (const file of ['page/index.html', 'page/page.css', 'page/page.js', 'main.mj
   assert.ok(archive[file], 'missing packaged file: ' + file)
 }
 const html = strFromU8(archive['page/index.html'])
-for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount']) {
+for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 console.log('Packaged pixel office page OK')
@@ -33,7 +33,7 @@ const waitFor = (id) => new Promise((resolve, reject) => {
         send({ type: 'hostResult', id: message.id, result: {
           agents: [{ kind: 'codex', label: 'Codex', ready: true, disabled: false }],
           saved: [],
-          teams: [],
+          teams: [{ id: 'team-1', name: 'Pixel Builders' }],
         } })
       } else if (message.method === 'conversations.list') {
         send({ type: 'hostResult', id: message.id, result: {
@@ -88,6 +88,7 @@ try {
   assert.equal(answer.type, 'result', JSON.stringify(answer))
   assert.equal(answer.result.result.total, 1)
   assert.equal(answer.result.result.conversations[0].agentLabel, 'Codex')
+  assert.deepEqual(answer.result.result.teams, [{ id: 'team-1', name: 'Pixel Builders' }])
   console.log('Pixel office backend smoke test OK')
 } finally {
   lines.close()
