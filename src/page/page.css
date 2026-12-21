@@ -1,9 +1,10 @@
 * { box-sizing: border-box; }
 
 :root {
-  --pixel-ink: #201b32;
-  --pixel-muted: #6d6682;
-  --pixel-line: rgba(65, 51, 96, 0.18);
+  --pixel-ink: var(--text, #201b32);
+  --sprite-ink: #201b32;
+  --pixel-muted: color-mix(in srgb, var(--text, #201b32) 64%, transparent);
+  --pixel-line: color-mix(in srgb, var(--text, #201b32) 18%, transparent);
   --pixel-wall: #f6f1ff;
   --pixel-floor: #e8ddf7;
   --pixel-floor-line: rgba(102, 78, 139, 0.15);
@@ -249,6 +250,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   max-width: 150px;
   margin: 3px 0 0;
   color: var(--pixel-muted);
+  opacity: .9;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -285,8 +287,8 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   width: 18px;
   height: 17px;
   background: var(--skin, #ffd0a8);
-  border: 2px solid var(--pixel-ink);
-  box-shadow: 3px 0 0 var(--pixel-ink);
+  border: 2px solid var(--sprite-ink);
+  box-shadow: 3px 0 0 var(--sprite-ink);
 }
 .avatar-head::before {
   position: absolute;
@@ -303,8 +305,8 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   bottom: 3px;
   width: 3px;
   height: 3px;
-  background: var(--pixel-ink);
-  box-shadow: -8px 0 0 var(--pixel-ink);
+  background: var(--sprite-ink);
+  box-shadow: -8px 0 0 var(--sprite-ink);
   content: "";
 }
 .avatar-body {
@@ -314,8 +316,8 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   width: 25px;
   height: 25px;
   background: var(--shirt, var(--pixel-purple));
-  border: 2px solid var(--pixel-ink);
-  box-shadow: 3px 0 0 var(--pixel-ink);
+  border: 2px solid var(--sprite-ink);
+  box-shadow: 3px 0 0 var(--sprite-ink);
 }
 .avatar-body::before, .avatar-body::after {
   position: absolute;
@@ -329,13 +331,13 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 .avatar-body::after { right: -8px; transform: rotate(-18deg); }
 .avatar-legs {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   right: 4px;
   bottom: -5px;
   width: 7px;
   height: 10px;
-  background: var(--pixel-ink);
-  box-shadow: -12px 0 0 var(--pixel-ink);
+  background: var(--sprite-ink);
+  box-shadow: -12px 0 0 var(--sprite-ink);
 }
 .desk {
   position: absolute;
@@ -344,7 +346,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   width: 94px;
   height: 11px;
   background: #a87558;
-  border: 2px solid var(--pixel-ink);
+  border: 2px solid var(--sprite-ink);
   box-shadow: 0 15px 0 -3px #815139, 13px 9px 0 -3px #815139, 73px 9px 0 -3px #815139;
 }
 .monitor {
@@ -354,7 +356,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   width: 37px;
   height: 25px;
   background: #51466f;
-  border: 3px solid var(--pixel-ink);
+  border: 3px solid var(--sprite-ink);
   box-shadow: inset 0 0 0 3px #8f87b2;
 }
 .monitor::after {
@@ -363,7 +365,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   bottom: -9px;
   width: 7px;
   height: 7px;
-  background: var(--pixel-ink);
+  background: var(--sprite-ink);
   content: "";
 }
 .cup {
@@ -373,7 +375,7 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   width: 9px;
   height: 8px;
   background: var(--pixel-yellow);
-  border: 2px solid var(--pixel-ink);
+  border: 2px solid var(--sprite-ink);
 }
 .desk-light {
   position: absolute;
