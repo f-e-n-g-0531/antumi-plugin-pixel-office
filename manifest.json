@@ -1,0 +1,71 @@
+{
+  "id": "pixel-office.ai",
+  "version": "0.1.0",
+  "name": "AI 像素办公室",
+  "description": "在像素办公室里实时查看 Antumi 智能体的工作状态。",
+  "translations": {
+    "en": {
+      "name": "AI Pixel Office",
+      "description": "Watch Antumi agents work in a pixel-art office in real time."
+    }
+  },
+  "icon": {
+    "path": "M4 6h12v8H4zM7 18h6M9 14v4M11 14v4"
+  },
+  "engines": {
+    "antumi": ">=0.23.4-beta.1 <1.0.0"
+  },
+  "contributes": {
+    "pages": [
+      {
+        "id": "pixel-office",
+        "label": "像素办公室",
+        "translations": {
+          "en": {
+            "label": "Pixel Office"
+          }
+        },
+        "entry": "page/index.html",
+        "icon": {
+          "path": "M3 5h14v10H3zM6 18h8M8 15v3M12 15v3"
+        }
+      }
+    ],
+    "events": [
+      "conversation.created",
+      "conversation.archived",
+      "turn.ended",
+      "request.waiting"
+    ]
+  },
+  "entry": {
+    "runtime": "node",
+    "main": "main.mjs"
+  },
+  "access": {
+    "antumi": [
+      {
+        "scope": "conversations:read",
+        "why": "读取普通会话的标题和工作状态，显示办公室里的员工",
+        "translations": {
+          "en": {
+            "why": "Reads regular conversation titles and states for the office staff"
+          }
+        }
+      },
+      {
+        "scope": "agents:read",
+        "why": "读取智能体名称，给办公室员工显示正确的名字",
+        "translations": {
+          "en": {
+            "why": "Reads agent names for the office staff labels"
+          }
+        }
+      }
+    ],
+    "network": [],
+    "files": [],
+    "processes": []
+  },
+  "env": []
+}

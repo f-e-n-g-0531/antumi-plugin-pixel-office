@@ -1,0 +1,26 @@
+{
+  "name": "antumi-plugin-pixel-office",
+  "version": "0.1.0",
+  "description": "A pixel-art office that shows Antumi agents at work in real time",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json --noEmit",
+    "build": "node scripts/build.mjs",
+    "check": "npm run typecheck && npm run build",
+    "test:host": "node scripts/verify-pages.mjs"
+  },
+  "dependencies": {
+    "@antumi/plugin-sdk": "^0.15.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.2",
+    "esbuild": "0.28.2",
+    "fflate": "^0.8.3",
+    "typescript": "7.0.2"
+  }
+}

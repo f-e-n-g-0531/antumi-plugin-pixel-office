@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="color-scheme" content="light dark" />
+  <title>AI 像素办公室</title>
+  <link rel="stylesheet" href="page.css" />
+  <script defer src="page.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div>
+          <p class="eyebrow" id="eyebrow">ANTUMI STUDIO</p>
+          <h1 id="title">AI 像素办公室</h1>
+        </div>
+      </div>
+      <div class="toolbar">
+        <span class="live"><span class="live-dot"></span><span id="liveText">实时同步</span></span>
+        <button id="refresh" class="refresh" type="button">刷新</button>
+      </div>
+    </header>
+
+    <section class="summary" aria-label="办公室概览">
+      <div class="summary-card">
+        <span class="summary-icon">▣</span>
+        <span><strong id="activeCount">0</strong><small id="activeLabel">正在工作</small></span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon">!</span>
+        <span><strong id="waitingCount">0</strong><small id="waitingLabel">等待输入</small></span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-icon">⌂</span>
+        <span><strong id="staffCount">0</strong><small id="staffLabel">可用智能体</small></span>
+      </div>
+      <div class="last-sync" id="lastSync">等待连接…</div>
+    </section>
+
+    <section class="office-frame">
+      <div class="office-header">
+        <div>
+          <span class="floor-label" id="floorLabel">第 01 层 · 协作区</span>
+          <h2 id="roomTitle">今天也要交付</h2>
+        </div>
+        <span class="clock" id="clock"></span>
+      </div>
+      <div class="office" id="office" aria-live="polite"></div>
+      <div class="office-footer">
+        <span class="legend-item"><i class="legend-swatch running"></i><span id="legendRunning">工作中</span></span>
+        <span class="legend-item"><i class="legend-swatch waiting"></i><span id="legendWaiting">等待处理</span></span>
+        <span class="legend-item"><i class="legend-swatch idle"></i><span id="legendIdle">空闲</span></span>
+        <span class="legend-note" id="legendNote">页面只显示插件可读取的普通会话</span>
+      </div>
+    </section>
+
+    <p class="notice" id="notice" role="status"></p>
+  </main>
+</body>
+</html>

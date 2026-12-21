@@ -1,0 +1,155 @@
+import { connect, type PageHost } from '@antumi/plugin-sdk/page'
+
+type OfficeConversation = {
+  id: string
+  title: string
+  agent: string
+  agentLabel: string
+  state: 'stopped' | 'starting' | 'idle' | 'running' | 'waiting'
+  lastTurn: 'completed' | 'interrupted' | 'failed' | null
+  taskId: string | null
+  updatedAt: number
+}
+
+type OfficeState = {
+  generatedAt: number
+  conversations: OfficeConversation[]
+  total: number
+  availableAgents: { kind: string; label: string; ready: boolean }[]
+}
+
+const byId = <T extends HTMLElement>(id: string): T => {
+  const element = document.getElementById(id)
+  if (!element) throw new Error('Missing element: ' + id)
+  return element as T
+}
+
+const office = byId<HTMLDivElement>('office')
+const refreshButton = byId<HTMLButtonElement>('refresh')
+const notice = byId<HTMLParagraphElement>('notice')
+const activeCount = byId<HTMLElement>('activeCount')
+const waitingCount = byId<HTMLElement>('waitingCount')
+const staffCount = byId<HTMLElement>('staffCount')
+const lastSync = byId<HTMLElement>('lastSync')
+const clock = byId<HTMLElement>('clock')
+
+let host: PageHost
+let refreshTimer: number | undefined
+
+const text = (zh: string, en: string): string => host.locale === 'en' ? en : zh
+const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[character] ?? character))
+
+const labels = {
+  running: () => text('工作中', 'Working'),
+  waiting: () => text('等输入', 'Waiting'),
+  idle: () => text('空闲', 'Idle'),
+  starting: () => text('启动中', 'Starting'),
+  stopped: () => text('已停止', 'Stopped'),
+  failed: () => text('失败', 'Failed'),
+  interrupted: () => text('中断', 'Interrupted'),
+}
+
+const statusOf = (conversation: OfficeConversation): keyof typeof labels => {
+  if (conversation.state === 'stopped' && conversation.lastTurn === 'failed') return 'failed'
+  if (conversation.state === 'stopped' && conversation.lastTurn === 'interrupted') return 'interrupted'
+  return conversation.state
+}
+
+const statusOrder: Record<keyof typeof labels, number> = {
+  running: 0, starting: 1, waiting: 2, failed: 3, interrupted: 4, idle: 5, stopped: 6
+}
+
+const colorNames = ['#8167d8', '#d56d90', '#5da6d4', '#d89353', '#5aaf91', '#8672b9']
+
+const employeeHtml = (conversation: OfficeConversation, index: number): string => {
+  const status = statusOf(conversation)
+  const title = conversation.title.trim() || text('未命名会话', 'Untitled conversation')
+  return `<article class="employee state-${status}" style="--shirt:${colorNames[index % colorNames.length]};--hair:${colorNames[(index + 2) % colorNames.length]}" title="${escapeHtml(title)}">
+    <div class="employee-head">
+      <div>
+        <p class="employee-name">${escapeHtml(conversation.agentLabel)}</p>
+        <p class="employee-title">${escapeHtml(title)}</p>
+      </div>
+      <span class="state-label">${labels[status]()}</span>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="avatar"><span class="avatar-head"></span><span class="avatar-body"></span></div>
+      <div class="desk"><span class="monitor"></span><span class="cup"></span></div>
+    </div>
+  </article>`
+}
+
+const renderClock = () => {
+  const now = new Date()
+  clock.textContent = now.toLocaleTimeString(host.locale === 'en' ? 'en' : 'zh-CN', { hour: '2-digit', minute: '2-digit' })
+}
+
+const render = (state: OfficeState) => {
+  const conversations = [...state.conversations]
+    .sort((left, right) => statusOrder[statusOf(left)] - statusOrder[statusOf(right)] || right.updatedAt - left.updatedAt)
+    .slice(0, 12)
+  const active = state.conversations.filter((conversation) => conversation.state === 'running' || conversation.state === 'starting').length
+  const waiting = state.conversations.filter((conversation) => conversation.state === 'waiting').length
+  activeCount.textContent = String(active)
+  waitingCount.textContent = String(waiting)
+  staffCount.textContent = String(state.availableAgents.length)
+  lastSync.textContent = text(`刚刚同步 · ${state.total} 个会话`, `Synced just now · ${state.total} conversations`)
+  if (conversations.length === 0) {
+    office.innerHTML = `<div class="empty"><div><div class="empty-art">⌂</div><strong>${text('办公室还很安静', 'The office is quiet')}</strong><span>${text('启动一个会话后，智能体会出现在这里。', 'Start a conversation and an agent will appear here.')}</span></div></div>`
+  } else {
+    office.innerHTML = conversations.map(employeeHtml).join('')
+  }
+}
+
+const showError = (error: unknown) => {
+  notice.textContent = text('暂时无法读取会话状态。请稍后重试。', 'Could not read conversation status. Try again shortly.')
+  notice.className = 'notice error'
+  console.error(error)
+}
+
+const load = async () => {
+  refreshButton.disabled = true
+  notice.textContent = ''
+  try {
+    const state = await host.call<OfficeState>('getOfficeState')
+    render(state)
+    renderClock()
+  } catch (error) {
+    showError(error)
+  } finally {
+    refreshButton.disabled = false
+  }
+}
+
+const scheduleLoad = () => {
+  if (refreshTimer !== undefined) window.clearTimeout(refreshTimer)
+  refreshTimer = window.setTimeout(() => {
+    refreshTimer = undefined
+    void load()
+  }, 220)
+}
+
+const onPageEvent = () => scheduleLoad()
+
+const main = async () => {
+  host = await connect()
+  refreshButton.addEventListener('click', () => void load())
+  host.on('conversation.created', onPageEvent)
+  host.on('conversation.archived', onPageEvent)
+  host.on('turn.ended', onPageEvent)
+  host.on('request.waiting', onPageEvent)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void load()
+  })
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') void load()
+  }, 15000)
+  renderClock()
+  window.setInterval(renderClock, 30000)
+  await load()
+}
+
+void main()
+
