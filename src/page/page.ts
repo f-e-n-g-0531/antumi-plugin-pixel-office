@@ -95,8 +95,47 @@ const statusOrder: Record<keyof typeof labels, number> = {
   running: 0, starting: 1, waiting: 2, failed: 3, interrupted: 4, idle: 5, stopped: 6
 }
 
-const colorNames = ['#8167d8', '#d56d90', '#5da6d4', '#d89353', '#5aaf91', '#8672b9']
-const skinNames = ['#ffd0a8', '#f3b38b', '#f6c99e', '#e5a77b']
+// Keep the same character through filtering and status changes.
+const appearance = (id: string) => {
+  let seed = 0
+  for (const char of id) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0
+  return `look-${seed % 6}`
+}
+
+const screen = {
+  running: '<path fill="#70edc3" d="M57 20h5v1h-5zM59 22h7v1h-7zM59 24h3v1h-3zM57 26h8v1h-8z"/><path fill="#ffa58a" d="M64 20h4v1h-4zM64 24h7v1h-7z"/><path class="cursor" fill="white" d="M66 26h1v2h-1z"/>',
+  starting: '<path fill="#868ebc" d="M57 23h15v3H57z"/><path class="progress" fill="#ffe180" d="M57 23h15v3H57z"/>',
+  waiting: '<path fill="#ffd77b" d="M63 20h3v5h-3zM63 26h3v2h-3z"/>',
+  idle: '<path fill="#82d9ff" d="M60 21h2v3h-2zM67 21h2v3h-2zM62 25h5v1h-5z"/>',
+  failed: '<path fill="#ff8495" d="M61 20h2v2h-2zM66 20h2v2h-2zM63 22h3v3h-3zM61 25h2v2h-2zM66 25h2v2h-2z"/>',
+  interrupted: '<path fill="#f5b9ff" d="M61 21h2v6h-2zM66 21h2v6h-2z"/>',
+  stopped: '',
+}
+
+const workstation = (status: keyof typeof labels) => `
+  <div class="scene" aria-hidden="true">
+    <svg viewBox="0 0 96 60" shape-rendering="crispEdges">
+      <use href="#window"/>
+      <path opacity=".17" d="M3 52h13v2h70v2H68v1H12v-2H3z"/>
+      <use href="#plant"/>
+      <use href="#chair"/>
+      <use href="#legs"/>
+      <use href="#desk"/>
+      ${screen[status]}
+      ${status === 'failed' ? '<path class="smoke" fill="#a582ab" d="M60 13h5v3h-5zM64 9h4v4h-4zM59 5h6v3h-6z"/>' : ''}
+      <use href="#hoodie"/>
+      ${status === 'waiting'
+        ? '<use class="waving" href="#wave"/>'
+        : '<g class="far-arm"><path d="M30 31h6v1h8v4H30z"/><path fill="var(--shirt)" d="M31 32h4v1h8v2H31z"/><use href="#hand" x="5" y="-1"/></g>'}
+      <g class="near-arm"><use href="#hand"/><use href="#sleeve"/></g>
+      <g class="head">
+        <use href="#head"/>
+        <use class="bun" href="#bun"/>
+        <use class="tuft" href="#tuft"/>
+        <path class="eye" d="M33 21h2v3h-2z"/>
+      </g>
+    </svg>
+  </div>`
 
 const updatedLabel = (updatedAt: number): string => {
   if (!updatedAt) return ''
@@ -105,12 +144,13 @@ const updatedLabel = (updatedAt: number): string => {
   return date.toLocaleTimeString(host.locale === 'en' ? 'en' : 'zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
-const employeeHtml = (conversation: OfficeConversation, index: number): string => {
+const employeeHtml = (conversation: OfficeConversation): string => {
   const status = statusOf(conversation)
   const title = conversation.title.trim() || text('未命名会话', 'Untitled conversation')
   const updated = updatedLabel(conversation.updatedAt)
   const staff = conversation.agentLabel.trim() || text('未命名智能体', 'Unnamed agent')
-  return `<article class="employee state-${status} hair-${index % 4}" tabindex="0" style="--shirt:${colorNames[index % colorNames.length]};--hair:${colorNames[(index + 2) % colorNames.length]};--skin:${skinNames[index % skinNames.length]}" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${staff} · ${title}`)}">
+  return `<article class="employee state-${status} ${appearance(conversation.id)}" tabindex="0" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${staff} · ${title}`)}">
+    ${workstation(status)}
     <div class="employee-head">
       <div>
         <p class="employee-name">${escapeHtml(staff)}</p>
@@ -118,11 +158,7 @@ const employeeHtml = (conversation: OfficeConversation, index: number): string =
       </div>
       <span class="state-label">${labels[status]()}</span>
     </div>
-    <div class="scene" aria-hidden="true">
-      <div class="avatar"><span class="avatar-head"></span><span class="avatar-body"></span><span class="avatar-legs"></span></div>
-      <div class="desk"><span class="monitor"></span><span class="cup"></span><span class="desk-light"></span></div>
-    </div>
-    <div class="employee-meta"><span>${escapeHtml(updated || text('刚刚', 'Just now'))}</span><span class="pixel-status-dot" aria-hidden="true"></span></div>
+    <div class="employee-meta"><span>${escapeHtml(updated || text('刚刚', 'Just now'))}</span></div>
   </article>`
 }
 
@@ -222,4 +258,3 @@ const main = async () => {
 }
 
 void main()
-

@@ -18,6 +18,14 @@ const html = strFromU8(archive['page/index.html'])
 for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard', 'statusFilter', 'searchInput']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
+const pageScript = strFromU8(archive['page/page.js'])
+const parts = new Set(Array.from(pageScript.matchAll(/<use\b[^>]*href="#([^"]+)"/g), match => match[1]))
+for (const id of ['chair', 'legs', 'desk', 'hand']) {
+  assert.ok(parts.has(id), 'missing workstation part: ' + id)
+}
+for (const id of parts) {
+  assert.equal(html.split('id="' + id + '"').length, 2, 'missing or duplicate sprite: ' + id)
+}
 console.log('Packaged pixel office page OK')
 
 const child = spawn(process.execPath, ['dist/plugin/main.mjs'], { stdio: ['pipe', 'pipe', 'inherit'] })
