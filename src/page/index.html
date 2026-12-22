@@ -112,7 +112,14 @@
         </div>
       </div>
       <div class="toolbar">
-        <span class="live"><span class="live-dot"></span><span id="liveText">实时同步</span></span>
+        <label class="filter-control view-control">
+          <span id="viewLabel">视图</span>
+          <select id="viewMode">
+            <option value="conversations">会话</option>
+            <option value="teams">团队</option>
+          </select>
+        </label>
+        <span class="live" id="live"><span class="live-dot"></span><span id="liveText">实时同步</span></span>
         <button id="refresh" class="refresh" type="button">刷新</button>
       </div>
     </header>
@@ -146,7 +153,7 @@
           <h2 id="roomTitle">今天也要交付</h2>
         </div>
         <div class="office-tools">
-          <label class="filter-control">
+          <label class="filter-control" id="statusControl">
             <span id="statusFilterLabel">显示</span>
             <select id="statusFilter">
               <option value="all">全部</option>
@@ -155,6 +162,10 @@
               <option value="idle">空闲</option>
             </select>
           </label>
+          <label class="filter-control" id="teamControl" hidden>
+            <span class="sr-only" id="teamFilterLabel">选择团队</span>
+            <select id="teamFilter"></select>
+          </label>
           <label class="search-control">
             <span class="sr-only" id="searchLabel">搜索员工或会话</span>
             <input id="searchInput" type="search" autocomplete="off" placeholder="搜索员工或会话" />
@@ -162,8 +173,15 @@
           <span class="clock" id="clock"></span>
         </div>
       </div>
+      <div class="roster-bar" id="rosterBar" hidden>
+        <p id="rosterHint"></p>
+        <input type="file" id="rosterFile" accept=".json,application/json" hidden />
+        <button class="refresh" type="button" id="importRoster" disabled>导入名单</button>
+        <button class="refresh" type="button" id="clearRoster" hidden>清除名单</button>
+        <p id="rosterError" role="alert"></p>
+      </div>
       <div class="office" id="office" aria-live="polite"></div>
-      <div class="office-footer">
+      <div class="office-footer" id="legend">
         <span class="legend-item"><i class="legend-swatch running"></i><span id="legendRunning">工作中</span></span>
         <span class="legend-item"><i class="legend-swatch waiting"></i><span id="legendWaiting">等待处理</span></span>
         <span class="legend-item"><i class="legend-swatch idle"></i><span id="legendIdle">空闲</span></span>

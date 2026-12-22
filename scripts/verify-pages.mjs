@@ -7,6 +7,7 @@ import pkg from '../package.json' with { type: 'json' }
 
 const archivePath = 'dist/' + pkg.name + '-' + pkg.version + '.zip'
 const archive = unzipSync(await readFile(archivePath))
+assert.equal(Object.keys(archive).length, 5, 'unexpected archive contents')
 const manifest = JSON.parse(strFromU8(archive['manifest.json']))
 assert.equal(manifest.id, 'pixel-office.ai')
 assert.deepEqual(manifest.contributes.pages.map((page) => page.id), ['pixel-office'])
@@ -20,7 +21,8 @@ const localScript = '<script defer src="page.js"></script>'
 assert.ok(html.includes(localScript), 'missing local page script')
 assert.doesNotMatch(html.replace(localScript, ''), /<(?:script|base)\b|\son[a-z]+\s*=/i,
   'unexpected script, base URL or inline handler')
-for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard', 'statusFilter', 'searchInput']) {
+for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard',
+  'viewMode', 'teamFilter', 'rosterFile', 'importRoster', 'clearRoster', 'statusFilter', 'searchInput']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 const pageScript = strFromU8(archive['page/page.js'])
@@ -34,6 +36,14 @@ for (const id of parts) {
 }
 console.log('Packaged pixel office page OK')
 
+const offsets = []
+const conversation = id => ({
+  id, title: 'Office ' + id, agent: 'codex', profileName: id === 'B' ? 'Custom' : null,
+  projects: [], taskId: null, routineId: null, state: 'running', lastTurn: null,
+  archived: false, pinned: false, source: null, createdAt: 1, updatedAt: 2,
+})
+// Simulate overlap within and between pages, then a host repeating its final page.
+const pages = new Map([[0, ['A', 'A']], [2, ['A', 'B']], [4, ['B']]])
 const child = spawn(process.execPath, ['dist/plugin/main.mjs'], { stdio: ['pipe', 'pipe', 'inherit'] })
 const lines = createInterface({ input: child.stdout })
 const send = (message) => child.stdin.write(JSON.stringify(message) + String.fromCharCode(10))
@@ -51,42 +61,10 @@ const waitFor = (id) => new Promise((resolve, reject) => {
         } })
       } else if (message.method === 'conversations.list') {
         const offset = message.params?.offset ?? 0
-        const conversation = offset === 0
-          ? {
-              id: 'conversation-1',
-              title: 'Pixel office smoke test',
-              agent: 'codex',
-              profileName: null,
-              projects: [],
-              taskId: null,
-              routineId: null,
-              state: 'running',
-              lastTurn: null,
-              archived: false,
-              pinned: false,
-              source: null,
-              createdAt: 1,
-              updatedAt: 2,
-            }
-          : {
-              id: 'conversation-2',
-              title: 'Pixel office second page',
-              agent: 'codex',
-              profileName: null,
-              projects: [],
-              taskId: null,
-              routineId: null,
-              state: 'idle',
-              lastTurn: 'completed',
-              archived: false,
-              pinned: false,
-              source: null,
-              createdAt: 2,
-              updatedAt: 3,
-            }
+        offsets.push(offset)
         send({ type: 'hostResult', id: message.id, result: {
-          conversations: [conversation],
-          total: 2,
+          conversations: (pages.get(offset) ?? []).map(conversation),
+          total: 3,
         } })
       } else {
         reject(new Error('Unexpected host method: ' + message.method))
@@ -119,8 +97,10 @@ try {
   })
   const answer = await page
   assert.equal(answer.type, 'result', JSON.stringify(answer))
-  assert.equal(answer.result.result.total, 2)
-  assert.equal(answer.result.result.conversations.length, 2)
+  assert.deepEqual(offsets, [0, 2, 4])
+  assert.equal(answer.result.result.total, 3)
+  assert.deepEqual(answer.result.result.conversations.map(row => row.id), ['A', 'B'])
+  assert.equal(answer.result.result.conversations[1].agentLabel, 'Custom')
   assert.equal(answer.result.result.conversations[0].agentLabel, 'Codex')
   assert.deepEqual(answer.result.result.teams, [{ id: 'team-1', name: 'Pixel Builders' }])
   console.log('Pixel office backend smoke test OK')

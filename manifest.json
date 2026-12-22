@@ -1,12 +1,12 @@
 {
   "id": "pixel-office.ai",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "name": "AI 办公室",
-  "description": "在办公室里实时查看 Antumi 智能体的工作状态。",
+  "description": "在办公室里实时查看会话状态，或按团队查看导入的成员名单。",
   "translations": {
     "en": {
       "name": "AI Office",
-      "description": "Watch Antumi agents work in the office in real time."
+      "description": "Watch live conversation activity or browse imported team rosters in the office."
     }
   },
   "icon": {

@@ -1,33 +1,33 @@
-import { runPlugin, type PluginPageContext } from '@antumi/plugin-sdk'
+import { runPlugin, type PluginHostClient, type PluginHostResult, type PluginPageContext } from '@antumi/plugin-sdk'
 import manifest from '../manifest.json' with { type: 'json' }
+import type { OfficeState } from './office.js'
 
-async function getOfficeState(_params: unknown, context: PluginPageContext) {
-  const [agentData, firstConversationPage] = await Promise.all([
-    context.host.call('agents.list', {}),
-    context.host.call('conversations.list', { tasks: true, archived: false, limit: 200, offset: 0 }),
+async function readConversations(host: PluginHostClient) {
+  const conversations: PluginHostResult<'conversations.list'>['conversations'] = []
+  const seen = new Set<string>()
+  let offset = 0
+  let total: number | undefined
+  do {
+    const page = await host.call('conversations.list', { tasks: true, archived: false, limit: 200, offset })
+    total ??= page.total
+    const before = seen.size
+    for (const conversation of page.conversations) {
+      if (seen.has(conversation.id)) continue
+      seen.add(conversation.id)
+      conversations.push(conversation)
+    }
+    if (before === seen.size) break
+    // Offset counts host rows, including overlaps when the list changes between calls.
+    offset += page.conversations.length
+  } while (conversations.length < total)
+  return { conversations, total }
+}
+
+async function getOfficeState(_params: unknown, { host }: PluginPageContext): Promise<OfficeState> {
+  const [{ agents, teams }, { conversations, total }] = await Promise.all([
+    host.call('agents.list', {}),
+    readConversations(host),
   ])
-  const agents = Array.isArray(agentData.agents) ? agentData.agents : []
-  const conversations = Array.isArray(firstConversationPage.conversations) ? [...firstConversationPage.conversations] : []
-  const reportedTotal = typeof firstConversationPage.total === 'number' ? firstConversationPage.total : conversations.length
-  let offset = conversations.length
-  while (conversations.length < reportedTotal && conversations.length > 0) {
-    const nextPage = await context.host.call('conversations.list', {
-      tasks: true,
-      archived: false,
-      limit: 200,
-      offset,
-    })
-    const nextConversations = Array.isArray(nextPage.conversations) ? nextPage.conversations : []
-    if (nextConversations.length === 0) break
-    const knownIds = new Set(conversations.map((conversation) => conversation.id))
-    const uniqueConversations = nextConversations.filter((conversation) => !knownIds.has(conversation.id))
-    if (uniqueConversations.length === 0) break
-    conversations.push(...uniqueConversations)
-    offset += nextConversations.length
-  }
-  const teams = Array.isArray(agentData.teams)
-    ? agentData.teams.filter((team) => team && typeof team.id === 'string' && typeof team.name === 'string')
-    : []
   const labels = new Map(agents.map((agent) => [agent.kind, agent.label]))
   const visibleConversations = conversations.map((conversation) => ({
     id: conversation.id,
@@ -42,7 +42,7 @@ async function getOfficeState(_params: unknown, context: PluginPageContext) {
   return {
     generatedAt: Date.now(),
     conversations: visibleConversations,
-    total: reportedTotal,
+    total,
     availableAgents: agents.filter((agent) => !agent.disabled).map((agent) => ({
       kind: agent.kind,
       label: agent.label,
