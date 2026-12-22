@@ -40,11 +40,12 @@ const teamBoard = byId<HTMLElement>('teamBoard')
 const statusFilter = byId<HTMLSelectElement>('statusFilter')
 const searchInput = byId<HTMLInputElement>('searchInput')
 
-let host: PageHost
+// The page bridge calls this plugin's backend. Only the backend calls the Antumi host.
+let pageBridge: PageHost
 let refreshTimer: number | undefined
 let latestState: OfficeState | undefined
 
-const text = (zh: string, en: string): string => host.locale === 'en' ? en : zh
+const text = (zh: string, en: string): string => pageBridge.locale === 'en' ? en : zh
 const setStaticText = () => {
   const values: Record<string, string> = {
     title: text('AI 办公室', 'AI Office'),
@@ -64,7 +65,7 @@ const setStaticText = () => {
     searchLabel: text('搜索员工或会话', 'Search staff or conversations'),
   }
   for (const [id, value] of Object.entries(values)) byId<HTMLElement>(id).textContent = value
-  document.documentElement.lang = host.locale === 'en' ? 'en' : 'zh-CN'
+  document.documentElement.lang = pageBridge.locale === 'en' ? 'en' : 'zh-CN'
   statusFilter.options[0].textContent = text('全部', 'All')
   statusFilter.options[1].textContent = text('工作中', 'Working')
   statusFilter.options[2].textContent = text('等待处理', 'Waiting')
@@ -141,7 +142,7 @@ const updatedLabel = (updatedAt: number): string => {
   if (!updatedAt) return ''
   const date = new Date(updatedAt)
   if (Number.isNaN(date.valueOf())) return ''
-  return date.toLocaleTimeString(host.locale === 'en' ? 'en' : 'zh-CN', { hour: '2-digit', minute: '2-digit' })
+  return date.toLocaleTimeString(pageBridge.locale === 'en' ? 'en' : 'zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
 const employeeHtml = (conversation: OfficeConversation): string => {
@@ -164,7 +165,7 @@ const employeeHtml = (conversation: OfficeConversation): string => {
 
 const renderClock = () => {
   const now = new Date()
-  clock.textContent = now.toLocaleTimeString(host.locale === 'en' ? 'en' : 'zh-CN', { hour: '2-digit', minute: '2-digit' })
+  clock.textContent = now.toLocaleTimeString(pageBridge.locale === 'en' ? 'en' : 'zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
 const render = (state: OfficeState) => {
@@ -215,7 +216,7 @@ const load = async () => {
   refreshButton.disabled = true
   notice.textContent = ''
   try {
-    const state = await host.call<OfficeState>('getOfficeState')
+    const state = await pageBridge.call<OfficeState>('getOfficeState')
     render(state)
     lastSync.className = 'last-sync'
     renderClock()
@@ -237,15 +238,15 @@ const scheduleLoad = () => {
 const onPageEvent = () => scheduleLoad()
 
 const main = async () => {
-  host = await connect()
+  pageBridge = await connect()
   setStaticText()
   refreshButton.addEventListener('click', () => void load())
   statusFilter.addEventListener('change', () => { if (latestState) render(latestState) })
   searchInput.addEventListener('input', () => { if (latestState) render(latestState) })
-  host.on('conversation.created', onPageEvent)
-  host.on('conversation.archived', onPageEvent)
-  host.on('turn.ended', onPageEvent)
-  host.on('request.waiting', onPageEvent)
+  pageBridge.on('conversation.created', onPageEvent)
+  pageBridge.on('conversation.archived', onPageEvent)
+  pageBridge.on('turn.ended', onPageEvent)
+  pageBridge.on('request.waiting', onPageEvent)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void load()
   })

@@ -27,6 +27,11 @@ const result = await new Promise((resolve, reject) => {
 if (result.signal) throw new Error('Market scan terminated by ' + result.signal)
 const report = JSON.parse(await readFile(reportPath, 'utf8'))
 if (report.summary.block > 0) throw new Error('Market scan found ' + report.summary.block + ' block finding(s)')
-if (result.code !== 0 && report.summary.review === 0) throw new Error('Market scan failed without review findings')
-console.log('Market scan passed with ' + report.summary.review + ' review finding(s)')
+if (result.code !== 0 && !(result.code === 1 && report.verdict === 'review')) throw new Error('Market scan failed')
+for (const finding of report.findings) {
+  console.log(finding.severity, finding.rule, finding.file)
+}
+if (report.findings.some((finding) => finding.rule === 'host/unknown-method')) {
+  throw new Error('Unrecognized host call. Check the page bridge and backend methods in dist/market-scan.md')
+}
 

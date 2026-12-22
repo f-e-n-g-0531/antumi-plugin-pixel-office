@@ -15,10 +15,16 @@ for (const file of ['page/index.html', 'page/page.css', 'page/page.js', 'main.mj
   assert.ok(archive[file], 'missing packaged file: ' + file)
 }
 const html = strFromU8(archive['page/index.html'])
+// Market review flags every script tag. Verify the packaged page loads only its local bundle.
+const localScript = '<script defer src="page.js"></script>'
+assert.ok(html.includes(localScript), 'missing local page script')
+assert.doesNotMatch(html.replace(localScript, ''), /<(?:script|base)\b|\son[a-z]+\s*=/i,
+  'unexpected script, base URL or inline handler')
 for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard', 'statusFilter', 'searchInput']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 const pageScript = strFromU8(archive['page/page.js'])
+assert.ok(pageScript.includes('getOfficeState'), 'missing office page request')
 const parts = new Set(Array.from(pageScript.matchAll(/<use\b[^>]*href="#([^"]+)"/g), match => match[1]))
 for (const id of ['chair', 'legs', 'desk', 'hand']) {
   assert.ok(parts.has(id), 'missing workstation part: ' + id)
