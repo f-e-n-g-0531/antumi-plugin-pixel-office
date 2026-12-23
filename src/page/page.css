@@ -1,6 +1,7 @@
 @import './floor.css';
 @import './desks.css';
 @import './characters.css';
+@import './profile.css';
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

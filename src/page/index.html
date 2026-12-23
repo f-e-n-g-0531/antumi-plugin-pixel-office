@@ -98,5 +98,17 @@
 
     <p class="notice" id="notice" role="status"></p>
   </main>
+  <dialog id="profile" aria-labelledby="profileName" aria-describedby="profileDetails">
+    <div class="profile-card">
+      <button type="button" id="profileClose" autofocus>×</button>
+      <div id="profilePortrait" aria-hidden="true"></div>
+      <h2 id="profileName"></h2>
+      <dl id="profileDetails">
+        <div><dt id="profileStatusLabel"></dt><dd id="profileStatus"></dd></div>
+        <div><dt id="profileContextLabel"></dt><dd id="profileContext"></dd></div>
+        <div id="profileTimeRow"><dt id="profileTimeLabel"></dt><dd id="profileTime"></dd></div>
+      </dl>
+    </div>
+  </dialog>
 </body>
 </html>

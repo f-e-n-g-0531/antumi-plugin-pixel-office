@@ -1,5 +1,19 @@
 import assert from 'node:assert/strict'
 import { orderDesks, takeBreak } from '../src/page/walk.ts'
+import { drawDesks } from '../src/page/sprites.ts'
+
+const seats = ['running', 'waiting', 'failed', 'member'].map(pose => ({
+  dataset: { pose }, innerHTML: '', replaceChildren() { this.innerHTML = '' },
+}))
+const studio = { querySelectorAll: () => seats }
+drawDesks(studio, true)
+const artwork = seats.map(seat => seat.innerHTML)
+for (const seat of seats) assert.match(seat.innerHTML, /href="#chair"/)
+for (const item of ['lamp', 'cup', 'fern', 'books', 'wave']) assert.ok(artwork.join('').includes('href="#' + item + '"'))
+drawDesks(studio, false)
+assert.ok(seats.every(seat => !seat.innerHTML))
+drawDesks(studio, true)
+assert.deepEqual(seats.map(seat => seat.innerHTML), artwork)
 
 // Walk between two rows with the nearer walker added first.
 const element = (x, y, width = 96, height = 60) => ({
@@ -24,6 +38,12 @@ orderDesks(room)
 assert.ok(z(desks[2]) > z(desks[0]))
 const trips = desks.slice(0, 2).map(desk => takeBreak(room, desk, 'stroll', 'Stroll'))
 const [right, left] = walkers
+let clicked
+desks.forEach(desk => { desk.click = () => { clicked = desk } })
+left.onclick()
+assert.equal(clicked, desks[1])
+right.onclick()
+assert.equal(clicked, desks[0])
 assert.equal(left.style.transform, 'translate(610px, 140px)')
 assert.equal(z(right), z(desks[0]))
 // Each large step reaches exactly one waypoint regardless of walking speed.

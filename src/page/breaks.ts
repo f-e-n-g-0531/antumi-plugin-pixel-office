@@ -1,6 +1,10 @@
 import { orderDesks, takeBreak, type Destination } from './walk.ts'
 
-function animateStudio(room: HTMLElement, labels: Record<Destination, string>) {
+export function animateStudio(room: HTMLElement, text: (zh: string, en: string) => string) {
+  const labels = {
+    coffee: text('倒咖啡', 'Coffee'), water: text('喝水', 'Water'),
+    sofa: text('发呆', 'Lounging'), washroom: text('洗手间', 'Restroom'), stroll: text('散步', 'Strolling'),
+  }
   const desks = Array.from(room.querySelectorAll<HTMLElement>('[data-can-rest]'))
   if (!desks.length) return () => {}
   orderDesks(room)
@@ -15,7 +19,7 @@ function animateStudio(room: HTMLElement, labels: Record<Destination, string>) {
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick)
-    if (now - last < 32) return
+    if (now - last < 15) return
     const delta = Math.min(100, now - last)
     last = now
     for (const trip of active) {
@@ -38,49 +42,5 @@ function animateStudio(room: HTMLElement, labels: Record<Destination, string>) {
   return () => {
     cancelAnimationFrame(frame)
     for (const trip of active) trip.finish()
-  }
-}
-
-// No animation loops for offscreen floors, hidden pages or reduced motion.
-export function officeBreaks(office: HTMLElement, text: (zh: string, en: string) => string) {
-  const labels = {
-    coffee: text('倒咖啡', 'Coffee'), water: text('喝水', 'Water'),
-    sofa: text('发呆', 'Lounging'), washroom: text('洗手间', 'Restroom'), stroll: text('散步', 'Strolling'),
-  }
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const running = new Map<HTMLElement, () => void>()
-  const visible = new Set<HTMLElement>()
-  function stop(room: HTMLElement) {
-    running.get(room)?.()
-    running.delete(room)
-  }
-  function sync() {
-    for (const room of visible) {
-      if (motion.matches || document.hidden) stop(room)
-      else if (!running.has(room)) running.set(room, animateStudio(room, labels))
-    }
-  }
-  const observer = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!(target instanceof HTMLElement) || !office.contains(target)) continue
-      if (isIntersecting) visible.add(target)
-      else {
-        visible.delete(target)
-        stop(target)
-      }
-    }
-    sync()
-  })
-  new ResizeObserver(() => {
-    visible.forEach(stop)
-    sync()
-  }).observe(office)
-  document.addEventListener('visibilitychange', sync)
-  motion.addEventListener('change', sync)
-  return () => {
-    observer.disconnect()
-    visible.forEach(stop)
-    visible.clear()
-    office.querySelectorAll('.studio').forEach(room => observer.observe(room))
   }
 }

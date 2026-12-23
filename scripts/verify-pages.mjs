@@ -26,7 +26,8 @@ assert.ok(html.includes(localScript), 'missing local page script')
 assert.doesNotMatch(html.replace(localScript, ''), /<(?:script|base)\b|\son[a-z]+\s*=/i,
   'unexpected script, base URL or inline handler')
 for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount', 'teamBoard',
-  'viewMode', 'teamFilter', 'rosterFile', 'importRoster', 'clearRoster', 'statusFilter', 'searchInput']) {
+  'viewMode', 'teamFilter', 'rosterFile', 'importRoster', 'clearRoster', 'statusFilter', 'searchInput',
+  'profile', 'profileName', 'profileClose', 'profileContext', 'profileStatus', 'profileTime']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 const pageScript = strFromU8(archive['page/page.js'])

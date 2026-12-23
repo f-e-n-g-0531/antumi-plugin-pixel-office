@@ -64,6 +64,7 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
   const { steps, unit, target: stop } = route(room, desk, destination, station)
   const actor = document.createElement('div')
   actor.setAttribute('aria-hidden', 'true')
+  actor.onclick = () => desk.click()
   actor.className = 'walker walking ' + desk.dataset.look
   actor.innerHTML = walker
   const label = document.createElement('span')
@@ -72,7 +73,6 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
   actor.style.width = 56 * unit + 'px'
   room.append(actor)
   desk.classList.add('away')
-  desk.dataset.activity = activity
   let position = steps[0]
   let index = 1
   let remaining = 0
@@ -118,7 +118,6 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
     station?.classList.remove('busy')
     actor.remove()
     desk.classList.remove('away')
-    delete desk.dataset.activity
   }
   return { desk, destination, advance, finish }
 }

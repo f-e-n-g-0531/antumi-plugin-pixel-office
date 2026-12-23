@@ -3,16 +3,18 @@ import { conversationList, sameConversations } from './conversations.ts'
 import { bindControls, byId } from './controls.ts'
 import { floorMarkup } from './floor.ts'
 import { officeLocale } from './locale.ts'
-import { officeBreaks } from './breaks.ts'
+import { bindRooms } from './rooms.ts'
 import { teamGroups, teamSummary, type Roster } from './roster.ts'
 import { bindRoster } from './roster-controls.ts'
+import { bindProfile } from './profile.ts'
 
 export function officeView(language: string, savedRoster: unknown, persist: (value: Roster | null) => void) {
   const locale = officeLocale(language)
-  const { text, time, updatedAt } = locale
-  const floor = floorMarkup(text, updatedAt)
+  const { text, time } = locale
+  const floor = floorMarkup(text)
   const office = byId('office')
-  const refreshBreaks = officeBreaks(office, text)
+  const refreshProfile = bindProfile(office, locale)
+  const renderRooms = bindRooms(office, text)
   const controls = bindControls(locale, render)
   const notice = byId('notice')
   const activeCount = byId('activeCount')
@@ -40,7 +42,7 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
       staffCount.textContent = String(counts.seats ?? '—')
       teamCount.textContent = String(counts.teams)
       office.setAttribute('aria-label', text(`${counts.teams} 个团队`, `${counts.teams} teams`))
-      office.innerHTML = floor.teams(groups, teams.length > 0)
+      renderRooms(floor.teams(groups, teams.length > 0))
     } else {
       conversations ??= conversationList(snapshot.conversations)
       const rows = conversations.matching(controls.status(), query)
@@ -49,9 +51,9 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
       staffCount.textContent = String(conversations.total)
       teamCount.textContent = String(teams.length)
       office.setAttribute('aria-label', text(`${rows.length} 位员工`, `${rows.length} staff members`))
-      office.innerHTML = rows.length ? floor.studios(rows) : floor.empty(controls.status() !== 'all' || !!query)
+      renderRooms(rows.length ? floor.studios(rows) : [floor.empty(controls.status() !== 'all' || !!query)])
     }
-    refreshBreaks()
+    refreshProfile()
   }
 
   let day = new Date().toDateString()
@@ -60,10 +62,7 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
     clock.textContent = time(now)
     if (day === now.toDateString()) return
     day = now.toDateString()
-    // Refresh dates at midnight without replacing focused or animated desks.
-    office.querySelectorAll<HTMLElement>('[data-updated]').forEach(element => {
-      element.textContent = updatedAt(Number(element.dataset.updated), now)
-    })
+    refreshProfile()
   }
 
   function update(state: OfficeState) {

@@ -24,6 +24,7 @@
 .state-interrupted .head { transform: translate(5px, 5px) rotate(18deg); transform-origin: 29px 29px; }
 :is(.state-interrupted, .state-stopped) .eye { animation: none; transform: scaleY(.34); }
 .state-stopped .scene { filter: saturate(.4); }
+.studio:not(.in-view) .scene * { animation: none; }
 
 @keyframes tap { 50% { transform: translateY(-1px); } }
 @keyframes blink { 94% { transform: scaleY(.34); } 98% { transform: none; } }
@@ -33,11 +34,20 @@
 @keyframes breathe { 50% { transform: translateY(1px); } }
 @keyframes smoke { to { opacity: 0; transform: translate(2px, -5px); } }
 
+/* Keep the full button for keyboard access, but hit only the seated sprite. */
+.employee, .walker[data-rest=sofa] { pointer-events: none; }
+.employee .seated, .walker[data-rest=sofa] :is(.body, .sitting) {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+.employee:is(:hover, :focus-visible) .seated,
+.walker:hover .body { filter: drop-shadow(0 0 2px white); }
+
 .walker {
   position: absolute;
   top: 0;
   left: 0;
-  pointer-events: none;
+  cursor: pointer;
   aspect-ratio: 1;
   will-change: transform;
   --drink: #ffa35d;

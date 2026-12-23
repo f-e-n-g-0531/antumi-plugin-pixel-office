@@ -30,11 +30,17 @@ for (const change of [{ title: 'Renamed' }, { state: 'idle' }, { lastTurn: 'fail
   Object.assign(next[0], change)
   assert.equal(sameConversations(conversations, next), false)
 }
-const floor = floorMarkup((zh, en) => en, String)
+const floor = floorMarkup((zh, en) => en)
 const many = Array.from({ length: 400 }, (_, id) => ({
   ...all[0], conversation: { ...all[0].conversation, id: String(id) },
 }))
-const studios = floor.studios(many)
+const sections = floor.studios(many)
+const studios = sections.join('')
+const changed = structuredClone(many)
+changed[203].conversation.title = 'Renamed'
+const updated = floor.studios(changed)
+assert.deepEqual(updated.flatMap((html, i) => html === sections[i] ? [] : [i]), [16])
+assert.doesNotMatch(studios, /href="#chair"/)
 assert.equal(studios.match(/class="studio"/g).length, 34)
 assert.equal(studios.match(/class="island"/g).length, 100)
 assert.equal(studios.match(/href="#bookcase"/g).length, 33)
@@ -50,7 +56,11 @@ for (const row of all) {
   const html = floor.employee(row)
   assert.ok(html.includes('state-' + row.status))
   assert.ok(html.includes('Studio &lt;A&gt;'))
-  assert.ok(html.includes('href="#chair"'))
+  assert.ok(html.includes('data-pose="' + row.status + '"'))
+  assert.match(html, /<button type="button" class="employee /)
+  assert.match(html, /aria-haspopup="dialog"/)
+  assert.doesNotMatch(html, /employee-head|employee-meta| title=/)
+  assert.ok(html.includes('data-updated="' + row.conversation.updatedAt + '"'))
   assert.equal(html.includes(' data-can-rest'), row.label === 'idle')
 }
 const midnight = new Date(2027, 0, 1)
@@ -63,9 +73,9 @@ for (const language of ['zh', 'zh-CN', 'zh-Hant-TW', 'ZH_hk', 'en', 'en-US', 'ja
   assert.match(updatedAt(before, midnight), /2026/)
   assert.match(updatedAt(midnight.getTime(), new Date(2027, 0, 4)), /2027/)
   assert.equal(updatedAt(NaN), '—')
-  const markup = floorMarkup(text, updatedAt)
+  const markup = floorMarkup(text)
   for (const row of list.matching('idle', '')) {
-    assert.ok(markup.employee(row).includes(chinese ? '>空闲<' : '>Idle<'))
+    assert.ok(markup.employee(row).includes(chinese ? 'data-status="空闲"' : 'data-status="Idle"'))
   }
 }
 console.log('Conversation ordering, filters, desk markup, languages and midnight rollover OK')

@@ -49,27 +49,21 @@
   justify-self: center;
   align-self: center;
 }
-.bench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 10px; }
-.bench .employee { position: relative; min-width: 0; }
+.bench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(16px, 2.8cqw, 36px); }
+.bench .employee {
+  position: relative;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.scene { display: block; }
 .bench .employee:only-child { grid-column: span 2; width: 56%; justify-self: center; }
 .bench .employee:last-child:nth-child(odd) .scene svg { margin-inline: auto; }
 .scene svg[data-facing=left] { transform: scaleX(-1); margin-left: 0; }
 .scene svg[data-facing=right] { margin-right: 0; }
 .away .seated { display: none; }
-.desks .employee-head, .desks .employee-meta {
-  margin: 0 5px;
-  background: #30273bbb;
-  color: #fff8e8;
-  padding: 3px 6px;
-}
-.desks .employee-head { border-radius: 4px 4px 0 0; align-items: center; gap: 3px; }
-.desks .employee-meta { color: #fff6e8; border-radius: 0 0 4px 4px; padding-top: 0; font-size: 10px; }
-.desks .employee-title { color: #ebe0ef; font-size: 11px; margin-top: 1px; }
-.desks .employee-name { font-size: 12px; }
-.desks .state-label { border-radius: 3px; font-size: 10px; padding: 1px 4px; }
-.desks .member .employee-head { border-radius: 4px; border-left: 3px solid var(--team); background: #332b43; }
-.member:not(.leader) .state-label { color: #f1e7ff; background: transparent; }
-.member.leader .state-label { color: #402943; background: #ffcf77; }
 .island h3 {
   width: fit-content;
   max-width: 100%;
@@ -82,23 +76,6 @@
   font-size: 12px;
 }
 .island h3 small { color: #ffdda6; }
-.island:has(h3) .member .employee-head { width: fit-content; max-width: calc(100% - 8px); margin: auto; border: 0; }
-.island:has(h3) .employee-title { display: none; }
-.bench .employee:is(:hover, :focus-visible) .employee-head { background: #241c32; outline: 2px solid #ffdd99; }
-.employee.away::before {
-  content: attr(data-activity);
-  position: absolute;
-  left: 25%;
-  top: 10px;
-  transform: translateX(-50%);
-  font-size: 10px;
-  padding: 2px 5px;
-  color: #fffdef;
-  background: #534967;
-  border-radius: 4px;
-}
-.employee.away:has([data-facing=left])::before { left: 75%; }
-
 @container (min-width: 838px) {
   .planter {
     display: block;
@@ -125,7 +102,5 @@
 @container (max-width: 595px) {
   .desks { grid-template-columns: minmax(0, 355px); justify-content: center; gap: 26px; padding: 40px 12px 20px; }
   .desks .nook { display: none; }
-  .desks .employee-meta { font-size: 10px; }
-  .desks .employee-meta::before { display: none; }
   .island { padding-inline: 4px; }
 }

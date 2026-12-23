@@ -14,6 +14,8 @@ const head = `<g class="head">
   <path class="eye" d="M33 21h2v3h-2z"/>
 </g>`
 
+export const portrait = `<svg viewBox="6 0 44 44" shape-rendering="crispEdges">${torso}${head}</svg>`
+
 export const walker = `<svg viewBox="0 0 56 56" shape-rendering="crispEdges">
   <path opacity=".18" d="M14 53h29v3H14z"/>
   <g class="stride"><use class="back-foot" href="#shoe" x="27" y="38"/><use class="front-foot" href="#shoe" x="21" y="38"/></g>
@@ -44,8 +46,12 @@ const cup = '<use href="#cup"/>'
 const accessories = [fern, books, lamp, cup, books, fern, lamp, cup, fern, cup, books, lamp]
 
 export const workstation = (status: keyof typeof screen, index: number) => `
-  <div class="scene" aria-hidden="true">
-    <svg viewBox="0 0 96 60" shape-rendering="crispEdges" data-facing="${index % 2 ? 'left' : 'right'}">
+  <span class="scene" aria-hidden="true">
+    <svg viewBox="0 0 96 60" shape-rendering="crispEdges" data-pose="${status}" data-facing="${index % 2 ? 'left' : 'right'}"></svg>
+  </span>`
+
+function deskParts(status: keyof typeof screen, index: number) {
+  return `
       <path d="M85 37h12v5H85z"/><path fill="var(--edge, #ffd094)" d="M85 38h12v2H85z"/>
       <path opacity=".17" d="M3 52h13v2h70v2H68v1H12v-2H3z"/>
       <use href="#chair"/>
@@ -61,6 +67,18 @@ export const workstation = (status: keyof typeof screen, index: number) => `
           : '<g class="far-arm"><path d="M30 31h6v1h8v4H30z"/><path fill="var(--shirt)" d="M31 32h4v1h8v2H31z"/><use href="#hand" x="5" y="-1"/></g>'}
         <g class="near-arm"><use href="#hand"/><use href="#sleeve"/></g>
         ${head}
-      </g>
-    </svg>
-  </div>`
+      </g>`
+}
+
+function isPose(value: string): value is keyof typeof screen {
+  return Object.hasOwn(screen, value)
+}
+
+// Keep the SVG viewport and keyboard target in place when the artwork is unloaded.
+export function drawDesks(room: HTMLElement, nearby: boolean) {
+  room.querySelectorAll<SVGSVGElement>('svg[data-pose]').forEach((svg, index) => {
+    const pose = svg.dataset.pose
+    if (!nearby) svg.replaceChildren()
+    else if (pose && isPose(pose)) svg.innerHTML = deskParts(pose, index)
+  })
+}
