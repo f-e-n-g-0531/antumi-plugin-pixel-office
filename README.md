@@ -44,7 +44,7 @@ Antumi 界面语言为中文时，办公室显示中文，其他语言显示英�
     npm run check
     npm run test:host
 
-构建结果在 dist/plugin/，ZIP 在 dist/antumi-plugin-pixel-office-0.3.0.zip。
+构建结果在 dist/plugin/，ZIP 在 dist/antumi-plugin-pixel-office-0.4.0.zip。
 
 在 Antumi 的「设置 → 插件 → 开发者模式」里加载 dist/plugin/，或从其他位置安装生成的 ZIP。
 
