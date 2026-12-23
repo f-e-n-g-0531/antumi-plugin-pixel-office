@@ -51,6 +51,28 @@ export function teamGroups(teams: Team[], roster: Roster | null, selected: strin
   })
 }
 
+// Keep small teams together. Only a team larger than a room needs to be split.
+export function teamRooms(groups: TeamGroup[], capacity: number) {
+  type Room = (TeamGroup & { members: Member[] })[]
+  const rooms: Room[] = []
+  let room: Room = []
+  let used = 0
+  for (const group of groups) {
+    if (!group.members) continue
+    for (let start = 0; start < group.members.length; start += capacity) {
+      const members = group.members.slice(start, start + capacity)
+      if (!used || used + members.length > capacity) {
+        room = []
+        rooms.push(room)
+        used = 0
+      }
+      room.push({ ...group, members })
+      used += members.length
+    }
+  }
+  return rooms
+}
+
 export function teamSummary(groups: TeamGroup[]) {
   let missing = 0
   let leads = 0

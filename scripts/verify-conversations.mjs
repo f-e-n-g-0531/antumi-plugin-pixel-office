@@ -36,6 +36,9 @@ const many = Array.from({ length: 400 }, (_, id) => ({
 }))
 const studios = floor.studios(many)
 assert.equal(studios.match(/class="studio"/g).length, 34)
+assert.equal(studios.match(/class="island"/g).length, 100)
+assert.equal(studios.match(/href="#bookcase"/g).length, 33)
+assert.equal(studios.match(/href="#reading"/g).length, 1)
 assert.equal(studios.match(/class="employee /g).length, 400)
 for (const area of ['washroom', 'cafe', 'cooler', 'lounge']) {
   assert.equal(studios.split('href="#' + area + '"').length - 1, 34)

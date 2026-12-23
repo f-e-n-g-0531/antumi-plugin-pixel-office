@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { floorMarkup } from '../src/page/floor.ts'
-import { readRoster, teamGroups, teamSummary } from '../src/page/roster.ts'
+import { readRoster, teamGroups, teamRooms, teamSummary } from '../src/page/roster.ts'
 
 const teams = Array.from({ length: 17 }, (_, i) => ({ id: String(i), name: 'Studio ' + i }))
 const squads = teams.map(team => ({
@@ -22,8 +22,10 @@ assert.ok(all.every(group => group.members[0].leader))
 assert.deepEqual(teamSummary(all), { teams: 17, seats: 68, leads: 17, missing: 0 })
 const floor = floorMarkup((zh, en) => en, String)
 const rooms = floor.teams(all, true)
-assert.equal(rooms.match(/class="studio"/g).length, 17)
-assert.equal(rooms.match(/class="commons"/g).length, 17)
+assert.equal(rooms.match(/class="studio"/g).length, 6)
+assert.equal(rooms.match(/class="commons"/g).length, 6)
+assert.equal(rooms.match(/<h3 /g).length, 17)
+assert.deepEqual(rooms.split('class="studio"').slice(1).map(room => room.match(/data-can-rest/g).length), [12, 12, 12, 12, 12, 8])
 assert.equal(rooms.match(/data-look="[^"]+" data-can-rest/g).length, 68)
 assert.equal(rooms.match(/>Lead</g).length, 17)
 assert.doesNotMatch(rooms, /data-updated|state-idle|state-running/)
@@ -31,6 +33,12 @@ const members = Array.from({ length: 13 }, (_, i) => ({ id: String(i), name: 'Me
 const large = floor.teams([{ name: 'Large', members, total: 13 }], true)
 assert.equal(large.match(/class="studio"/g).length, 2)
 assert.equal(large.match(/href="#chair"/g).length, 13)
+const mixed = [7, 6, 4, 13].map((size, id) => ({ id, members: members.slice(0, size) }))
+assert.deepEqual(teamRooms(mixed, 12).map(room => room.map(group => group.members.length)), [[7], [6, 4], [12], [1]])
+assert.match(rooms, /data-facing="left"/)
+assert.match(rooms, /data-facing="right"/)
+assert.equal(rooms.match(/class="island"/g).length, 17)
+for (const item of ['lamp', 'cup', 'fern', 'books', 'bookcase', 'reading']) assert.ok(rooms.includes('href="#' + item + '"'))
 assert.doesNotMatch(floor.teams(teamGroups(teams, null, '', ''), true), /class="studio"|data-can-rest/)
 assert.deepEqual(teamSummary(teamGroups(teams, null, '', '')), { teams: 17, seats: null, leads: null, missing: 17 })
 assert.deepEqual(teamSummary(teamGroups(teams, roster, '3', 'artist 2')), { teams: 1, seats: 1, leads: 0, missing: 0 })

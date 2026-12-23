@@ -14,10 +14,12 @@ type Point = { x: number; y: number }
 const depth = (feet: number) => String(Math.round(feet * 16))
 
 function chairPosition(desk: HTMLElement, origin: Point) {
-  const scene = desk.querySelector('.scene svg')?.getBoundingClientRect()
-  if (!scene) throw new Error('Missing desk scenery')
+  const svg = desk.querySelector<SVGSVGElement>('.scene svg')
+  if (!svg) throw new Error('Missing desk scenery')
+  const scene = svg.getBoundingClientRect()
+  const left = svg.dataset.facing === 'left'
   const unit = scene.width / 96
-  return { unit, chair: { x: scene.left - origin.x + 28 * unit, y: scene.top - origin.y + 55 * unit } }
+  return { unit, left, chair: { x: scene.left - origin.x + (left ? 68 : 28) * unit, y: scene.top - origin.y + 55 * unit } }
 }
 
 export function orderDesks(room: HTMLElement) {
@@ -32,8 +34,9 @@ function route(room: HTMLElement, desk: HTMLElement, destination: Destination, s
   const common = room.querySelector('.commons')?.getBoundingClientRect()
   if (!common) throw new Error('Missing studio scenery')
   // Map the 96 × 60 desk and the 86-unit common area to the same floor.
-  const { unit, chair } = chairPosition(desk, origin)
-  const aisle = desk.getBoundingClientRect().left - origin.left - 13 * unit
+  const { unit, chair, left } = chairPosition(desk, origin)
+  const bounds = (desk.closest('.island') ?? desk).getBoundingClientRect()
+  const aisle = (left ? bounds.right : bounds.left) - origin.left
   const far = common.bottom - origin.top + 8 * unit
   const near = common.bottom - origin.top + 32 * unit
   const stop = destinations[destination]

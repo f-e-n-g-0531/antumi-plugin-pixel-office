@@ -1,4 +1,5 @@
 @import './floor.css';
+@import './desks.css';
 @import './characters.css';
 
 * { box-sizing: border-box; }

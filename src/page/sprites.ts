@@ -37,13 +37,21 @@ const screen = {
   stopped: '',
 }
 
-export const workstation = (status: keyof typeof screen) => `
+const fern = '<use href="#fern"/>'
+const books = '<use href="#books"/>'
+const lamp = '<use href="#lamp"/>'
+const cup = '<use href="#cup"/>'
+const accessories = [fern, books, lamp, cup, books, fern, lamp, cup, fern, cup, books, lamp]
+
+export const workstation = (status: keyof typeof screen, index: number) => `
   <div class="scene" aria-hidden="true">
-    <svg viewBox="0 0 96 60" shape-rendering="crispEdges">
+    <svg viewBox="0 0 96 60" shape-rendering="crispEdges" data-facing="${index % 2 ? 'left' : 'right'}">
+      <path d="M85 37h12v5H85z"/><path fill="var(--edge, #ffd094)" d="M85 38h12v2H85z"/>
       <path opacity=".17" d="M3 52h13v2h70v2H68v1H12v-2H3z"/>
       <use href="#chair"/>
       <use class="seated" href="#legs"/>
       <use href="#desk"/>
+      ${accessories[index % accessories.length]}
       ${screen[status]}
       ${status === 'failed' ? '<path class="smoke" fill="#a582ab" d="M60 13h5v3h-5zM64 9h4v4h-4zM59 5h6v3h-6z"/>' : ''}
       <g class="seated">

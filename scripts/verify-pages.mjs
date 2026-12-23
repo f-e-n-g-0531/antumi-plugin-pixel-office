@@ -32,7 +32,7 @@ for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCoun
 const pageScript = strFromU8(archive['page/page.js'])
 const css = strFromU8(archive['page/page.css'])
 assert.doesNotMatch(css, /@import\b/, 'CSS dependencies must be bundled')
-for (const selector of ['.office-header', '.studio', '.walker']) {
+for (const selector of ['.office-header', '.studio', '.island', '.walker']) {
   assert.ok(css.includes(selector), 'missing packaged style: ' + selector)
 }
 assert.ok(!html.includes('<!-- sprites -->'), 'sprite markup was not inserted')

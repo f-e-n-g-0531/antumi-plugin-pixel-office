@@ -6,7 +6,7 @@ function animateStudio(room: HTMLElement, labels: Record<Destination, string>) {
   orderDesks(room)
   const activities: Destination[] = ['coffee', 'sofa', 'water', 'washroom', 'stroll']
   const active = new Set<ReturnType<typeof takeBreak>>()
-  const limit = Math.min(activities.length, room.clientWidth < 480 ? 2 : 4, Math.ceil(desks.length * .6))
+  const limit = Math.min(room.clientWidth < 480 ? 2 : activities.length, Math.ceil(desks.length * .6))
   let next = 850 + Math.random() * 900
   let frame = 0
   let last = performance.now()

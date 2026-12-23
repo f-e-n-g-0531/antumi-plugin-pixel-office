@@ -3,14 +3,18 @@ import { orderDesks, takeBreak } from '../src/page/walk.ts'
 
 // Walk between two rows with the nearer walker added first.
 const element = (x, y, width = 96, height = 60) => ({
-  getBoundingClientRect: () => ({ x, y, left: x, top: y, bottom: y + height, width, height }),
-  style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} },
+  getBoundingClientRect: () => ({ x, y, left: x, right: x + width, top: y, bottom: y + height, width, height }),
+  style: {}, dataset: {}, closest() { return null }, classList: { add() {}, remove() {}, toggle() {} },
   setAttribute() {}, append() {}, remove() {},
 })
 globalThis.document = { createElement: () => element() }
 const room = element(30, -100, 800, 500)
 const desks = [element(100, 40), element(600, 40), element(100, 200)]
-for (const desk of desks) desk.querySelector = () => desk
+for (const desk of desks) {
+  desk.querySelector = () => desk
+  desk.closest = selector => selector === '.island' ? element(80, 40, 640) : null
+}
+desks[1].dataset.facing = 'left'
 room.querySelectorAll = () => desks
 room.querySelector = selector => selector === '.commons' ? element(30, -100, 800, 86) : null
 const walkers = []
@@ -20,10 +24,13 @@ orderDesks(room)
 assert.ok(z(desks[2]) > z(desks[0]))
 const trips = desks.slice(0, 2).map(desk => takeBreak(room, desk, 'stroll', 'Stroll'))
 const [right, left] = walkers
+assert.equal(left.style.transform, 'translate(610px, 140px)')
 assert.equal(z(right), z(desks[0]))
 // Each large step reaches exactly one waypoint regardless of walking speed.
 const advance = () => trips.forEach(trip => trip.advance(30000))
 advance()
+assert.equal(left.style.transform, 'translate(662px, 140px)')
+assert.equal(right.style.transform, 'translate(22px, 140px)')
 advance()
 assert.ok(z(desks[0]) > z(right) && z(right) > z(left))
 advance()

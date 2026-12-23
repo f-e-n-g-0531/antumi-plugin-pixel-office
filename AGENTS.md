@@ -18,7 +18,7 @@
 | 页面交互 | `view.ts` 协调快照和渲染。`controls.ts` 管理视图、搜索和筛选。`roster-controls.ts` 管理文件选择、保存和清除，不自行获取宿主数据。 |
 | 工位与人物 | `floor.ts` 生成楼层和名单标记，负责动态文本转义。`sprites.ts` 组装像素人物和工位。坐姿和行走共用装扮。 |
 | 离座动画 | `breaks.ts` 处理可见性、调度和资源占用，`walk.ts` 处理单人的去程、停留、返程和清理。动画只能读取可离座标记，不改会话状态。 |
-| 样式和像素素材 | `page.css`、`floor.css`、`characters.css` 分管页面、场地和人物。人物与家具图形分别放在 `characters.svg` 和 `furniture.svg`。构建时合并进本地 CSS 和 HTML。 |
+| 样式和像素素材 | `page.css`、`floor.css`、`desks.css`、`characters.css` 分管页面、场地、工位分组和人物。人物与家具图形分别放在 `characters.svg` 和 `furniture.svg`。构建时合并进本地 CSS 和 HTML。 |
 
 除标明路径外，表中的页面文件都在 `src/page/`。模块名称跟随职责变化，不要求每个功能都创建一套文件。
 

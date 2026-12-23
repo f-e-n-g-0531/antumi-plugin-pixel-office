@@ -1,7 +1,7 @@
 import { appearance, workstation } from './sprites.ts'
 import type { Team } from '../office'
 import type { ConversationRow } from './conversations'
-import type { Member, TeamGroup } from './roster'
+import { teamRooms, type Member, type TeamGroup } from './roster.ts'
 
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -19,6 +19,20 @@ const commons = `<div class="commons" aria-hidden="true">
   <svg class="sofa" viewBox="0 0 148 86"><use href="#lounge"/></svg>
 </div>`
 
+const roomCapacity = 12
+function studio(seats: string[], signs: string[] = []) {
+  const islands = []
+  for (let i = 0; i < seats.length; i += 4) {
+    const sign = signs[i / 4] ?? ''
+    islands.push(`<div class="island">${sign}<div class="bench">${seats.slice(i, i + 4).join('')}</div></div>`)
+  }
+  const nook = islands.length === 3
+    ? '<svg class="nook" aria-hidden="true" viewBox="0 0 128 48"><use href="#bookcase"/></svg>'
+    : '<svg class="nook" aria-hidden="true" viewBox="0 0 128 124"><use href="#reading"/></svg>'
+  const planter = '<svg class="planter" aria-hidden="true" viewBox="0 0 96 44"><use href="#planter"/></svg>'
+  return `<section class="studio">${commons}<div class="desks">${islands.join('')}${nook}</div>${islands.length === 3 ? planter + planter : ''}</section>`
+}
+
 export function floorMarkup(text: (zh: string, en: string) => string, time: (at: number) => string) {
   const labels = {
     running: text('工作中', 'Working'),
@@ -29,14 +43,14 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     interrupted: text('中断', 'Interrupted'),
   }
 
-  function employee({ conversation, status, label }: ConversationRow) {
+  function employee({ conversation, status, label }: ConversationRow, index = 0) {
     const title = conversation.title.trim() || text('未命名会话', 'Untitled conversation')
     const updated = time(conversation.updatedAt)
     const staff = conversation.agentLabel.trim() || text('未命名智能体', 'Unnamed agent')
     const look = appearance(conversation.id)
     const available = label === 'idle' ? ' data-can-rest' : ''
     return `<article class="employee state-${status} ${look}" data-look="${look}"${available} tabindex="0" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${staff} · ${title}`)}">
-      ${workstation(status)}
+      ${workstation(status, index)}
       <div class="employee-head">
         <div>
           <p class="employee-name">${escapeHtml(staff)}</p>
@@ -48,40 +62,50 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     </article>`
   }
 
-  function studios<T>(rows: T[], renderSeat: (row: T) => string) {
-    const capacity = 12
+  function studios(rows: ConversationRow[]) {
     const sections = []
-    for (let start = 0; start < rows.length; start += capacity) {
-      const seats = rows.slice(start, start + capacity).map(renderSeat).join('')
-      sections.push(`<section class="studio">${commons}<div class="desks">${seats}</div></section>`)
+    for (let start = 0; start < rows.length; start += roomCapacity) {
+      sections.push(studio(rows.slice(start, start + roomCapacity).map(employee)))
     }
     return sections.join('')
   }
 
-  const memberHtml = (member: Member): string => {
+  const memberHtml = (member: Member, team: string, color: number, index: number): string => {
     const name = escapeHtml(member.name)
     const role = member.leader ? text('队长', 'Lead') : text('成员', 'Member')
     const look = appearance(member.id)
-    return `<article class="employee member ${member.leader ? 'leader' : ''} ${look}" data-look="${look}" data-can-rest title="${name}">
-      ${workstation('member')}
+    return `<article class="employee member team-${color} ${member.leader ? 'leader' : ''} ${look}" data-look="${look}" data-can-rest title="${team} · ${name}">
+      ${workstation('member', index)}
       <div class="employee-head">
-        <p class="employee-name">${name}</p>
+        <div><p class="employee-name">${name}</p><p class="employee-title">${team}</p></div>
         <span class="state-label">${role}</span>
       </div>
     </article>`
   }
 
   function teams(groups: TeamGroup[], hasTeams: boolean) {
-    return groups.map(group => {
+    const heading = (group: TeamGroup, color: number) => {
       const count = group.members?.length
       const fraction = count === group.total ? count : `${count} / ${group.total}`
       const summary = count === undefined ? text('未导入名单', 'Roster unavailable')
         : text(`${fraction} 人`, `${fraction} members`)
-      return `<section class="team-group">
-        <h3>${escapeHtml(group.name)}<small>${summary}</small></h3>
-        ${group.members ? studios(group.members, memberHtml) : ''}
-      </section>`
-    }).join('') || `<div class="empty"><strong>${hasTeams ? text('没有匹配的团队或成员', 'No matching teams or members') : text('暂无可读取团队', 'No readable teams')}</strong></div>`
+      return `<h3 class="team-${color}">${escapeHtml(group.name)}<small>${summary}</small></h3>`
+    }
+    const rooms = teamRooms(groups, roomCapacity).map(room => {
+      let index = 0
+      const seats = room.flatMap((group, color) => {
+        const team = escapeHtml(group.name)
+        return group.members.map(member => memberHtml(member, team, color, index++))
+      })
+      const signs = room.map(heading)
+      const aligned = room.every((group, i) => group.members.length === 4 ||
+        (i === room.length - 1 && group.members.length < 4))
+      const header = aligned ? '' : `<header>${signs.join('')}</header>`
+      return `<section class="team-group">${header}${studio(seats, aligned ? signs : [])}</section>`
+    })
+    const missing = groups.filter(group => !group.members).map(group =>
+      `<section class="team-group">${heading(group, 0)}</section>`)
+    return [...rooms, ...missing].join('') || `<div class="empty"><strong>${hasTeams ? text('没有匹配的团队或成员', 'No matching teams or members') : text('暂无可读取团队', 'No readable teams')}</strong></div>`
   }
 
   function board(teams: Team[]) {
@@ -99,5 +123,5 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     return `<div class="empty"><div><div class="empty-art">${filtered ? '⌕' : '⌂'}</div><strong>${title}</strong><span>${hint}</span></div></div>`
   }
 
-  return { employee, studios: (rows: ConversationRow[]) => studios(rows, employee), teams, board, empty }
+  return { employee, studios, teams, board, empty }
 }
