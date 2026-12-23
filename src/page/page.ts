@@ -1,6 +1,6 @@
 import { connect } from '@antumi/plugin-sdk/page'
 import type { OfficeState } from '../office'
-import { officeView } from './view'
+import { officeView } from './view.ts'
 
 async function main() {
   const pageBridge = await connect()

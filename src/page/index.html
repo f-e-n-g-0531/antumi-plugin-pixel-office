@@ -1,174 +1,81 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="color-scheme" content="light dark" />
-  <title>AI 办公室</title>
+  <title>AI Office</title>
   <link rel="stylesheet" href="page.css" />
   <script defer src="page.js"></script>
 </head>
 <body>
-  <svg width="0" height="0" aria-hidden="true" class="sprites">
-    <defs>
-      <!-- All parts share a 96 × 60 grid. The keyboard is at y=36, seat at 44 and floor at 55. -->
-      <g id="window">
-        <path fill="var(--trim)" d="M43 4h45v24H43zM41 28h49v2H41z"/>
-        <path fill="var(--sky)" d="M45 6h41v20H45z"/>
-        <path fill="var(--horizon)" d="M45 16h41v10H45z"/>
-        <path fill="var(--cloud)" d="M47 12h3v-2h3V9h5v2h3v1h3v1H47zM70 16h5v-2h4v1h3v2H70z"/>
-        <path fill="#ffdf94" d="M77 8h4v1h1v4h-1v1h-4v-1h-1V9h1z"/>
-        <path fill="var(--skyline)" d="M45 26v-6h4v-3h5v6h10v-5h10v3h3v-2h3v-5h4v5h2v7z"/>
-        <path fill="#ffedbc" d="M50 19h1v2h-1zM81 16h2v1h-2zM78 21h1v2h-1zM48 22h2v1h-2z"/>
-        <path fill="var(--trim)" d="M65 5h2v22h-2z"/>
-      </g>
-      <g id="plant">
-        <path fill="#32645b" d="M7 46v-6H4v-2H2v-4h3v1h2v2h1v-7h2v8h2v-2h3v4h-2v2h-3v4z"/>
-        <path fill="#51ad7a" d="M7 33H6v-5h2v-2h2v2h1v5h-1v2H8v-2zM2 33h3v1h2v4H5v-2H2zM10 38h1v-3h2v-1h2v3h-2v2h-3zM3 40h2v1h2v2H4v-1H3z"/>
-        <path fill="#b3df88" d="M7 28h2v3H7zM2 33h3v1H2zM12 35h2v1h-2z"/>
-        <path fill="#804857" d="M3 44h11v3h-1v5h-1v1H5v-1H4v-5H3z"/>
-        <path fill="#e28a64" d="M5 46h6v6H5z"/>
-        <path fill="#ffc28d" d="M4 45h9v2H4zM6 48h1v3H6z"/>
-      </g>
-      <g id="chair">
-        <path d="M14 24h6v2h2v10h1v7h10v1h1v3h-2v1h-6v2h5v1h2v3h-4v-2h-4v3h-4v-3h-4v3h-4v-4h2v-1h6v-2h-5v-1h-1v-4h2v-4h-2v-4h-1v-3h-1v-7h1z"/>
-        <path fill="#536186" d="M15 25h4v1h1v5h1v6h-5v-4h-1zM16 44h17v2H16zM22 48h3v3h-3z"/>
-        <path fill="#899ed0" d="M15 25h4v1h-3v5h-1zM16 33h1v3h-1zM17 44h14v1H17zM16 50h5v1h-5zM26 50h5v1h-5z"/>
-        <path fill="#445073" d="M14 52h2v2h-2zM22 52h2v2h-2zM30 52h2v1h-2z"/>
-      </g>
-      <g id="desk">
-        <path d="M39 37h48v5h-3v13H70V42H52v13h-5V42h-8z"/>
-        <path fill="#a05947" d="M48 41h3v13h-3zM71 41h12v13H71z"/>
-        <path fill="#e59862" d="M48 43h2v10h-2zM72 43h10v4H72zM72 48h10v5H72zM40 39h46v2H40z"/>
-        <path fill="#ffd094" d="M40 38h46v1H40zM72 43h10v1H72zM72 48h10v1H72z"/>
-        <path d="M75 44h4v1h-4zM75 49h4v1h-4zM39 35h14v2H39zM60 35h3v-3h4v3h3v2H60z"/>
-        <path fill="#a2abce" d="M40 35h3v1h-3zM44 35h4v1h-4zM49 35h3v1h-3zM61 35h8v1h-8z"/>
-        <path d="M54 16h22v1h1v15h-1v1H54v-1h-1V17h1z"/>
-        <path fill="#596084" d="M54 17h22v14H54z"/>
-        <path fill="#99a8c5" d="M54 17h21v1H54zM54 18h1v12h-1z"/>
-        <path fill="#242440" d="M55 18h19v12H55z"/>
-        <path fill="#9fffea" d="M72 31h2v1h-2z"/>
-        <path d="M79 31h6v1h2v4h-2v1h-6z"/>
-        <path fill="#ffb255" d="M80 32h4v4h-4zM85 33h1v2h-1z"/>
-        <path fill="#fff1bc" d="M80 32h3v1h-3zM80 33h1v2h-1z"/>
-      </g>
-      <g id="legs">
-        <path d="M24 39h17v1h2v10h2v1h1v3h-7v-1h-2v-9H24z"/>
-        <path fill="#41415e" d="M36 40h5v1h1v9h-4v-7h-2z"/>
-        <path d="M20 38h11v1h7v1h1v11h2v1h1v3h-9v-9h-2v-2H21v-1h-1z"/>
-        <path fill="#576494" d="M21 40h16v1h1v9h-4v-6h-2v-1H21z"/>
-        <path fill="#838abd" d="M31 40h6v1h-6zM36 42h2v3h-2z"/>
-        <path fill="#f2f4ff" d="M34 49h4v2h-4zM34 53h7v1h-7zM42 52h3v1h-3z"/>
-      </g>
-      <g id="hoodie">
-        <path d="M23 27h9v2h2v4h-1v7H20v-9h1v-2h2z"/>
-        <path fill="var(--shirt)" d="M23 29h8v1h2v3h-1v6H21v-7h1v-2h1z"/>
-        <path fill="#fff" opacity=".44" d="M24 29h7v1h-7zM22 31h5v1h-5z"/>
-        <path opacity=".3" d="M21 34h2v4h7v1H21z"/>
-      </g>
-      <g id="head">
-        <path d="M22 11h3V9h10v1h3v2h2v3h1v4h-2v6h-1v2h-2v2H24v-1h-4v-2h-1v-4h-1v-7h2v-2h2z"/>
-        <path fill="var(--hair)" d="M23 12h3v-2h8v1h3v2h2v3h1v2h-3v4h-9v5h-7v-2h-1v-5h-1v-4h2v-2h2z"/>
-        <path fill="var(--skin)" d="M28 21h2v-2h3v-2h1v2h4v6h-1v1h-2v2h-7v-2h-2v-5z"/>
-        <path fill="#bb634d" opacity=".42" d="M28 21h2v1h-2zM30 19h3v1h-3zM34 19h4v1h-4zM28 27h7v1h-7z"/>
-        <path fill="#eb8873" d="M29 24h3v1h-3z"/>
-        <path d="M34 25h2v1h-2z"/>
-        <path fill="#fff" opacity=".32" d="M21 16h2v-2h4v1h-3v2h-3zM32 13h4v1h-4z"/>
-        <path d="M22 20h2v-6h1v-2h2v-2h4v2h-3v2h-1v5h1v1h1v5h-1v1h-6v-1h-1v-4h1z"/>
-        <path fill="#f7f1ff" d="M25 14h1v6h-1zM23 20h4v1h1v3h-1v1h-4v-1h-1v-3h1z"/>
-        <path fill="var(--shirt)" d="M23 21h4v3h-4z"/>
-      </g>
-      <g id="bun">
-        <path d="M17 7h7v2h2v5h-2v2h-7v-1h-2V9h2z"/>
-        <path fill="var(--hair)" d="M18 8h5v2h2v3h-2v2h-5v-1h-2v-4h2z"/>
-        <path fill="var(--shirt)" d="M21 12h3v2h-2v2h-2v-2h1z"/>
-      </g>
-      <g id="tuft">
-        <path d="M24 7h4v2h2V6h5v2h-2v3h-9z"/>
-        <path fill="var(--hair)" d="M25 8h2v2h4V7h2v1h-1v3h-6V9h-1z"/>
-      </g>
-      <g id="sleeve">
-        <path d="M26 32h5v2h1v2h5v-1h2v5H27v-1h-2v-6h1z"/>
-        <path fill="var(--shirt)" d="M26 33h4v2h1v2h6v2H28v-1h-2z"/>
-        <path fill="#fff" opacity=".48" d="M27 33h3v1h-3zM36 37h1v2h-1z"/>
-      </g>
-      <g id="hand">
-        <path d="M37 34h2v-1h4v1h1v3h-5v1h-2z"/>
-        <path fill="var(--skin)" d="M38 35h2v-1h3v2h-3v1h-2z"/>
-      </g>
-      <g id="wave">
-        <path d="M30 31h6v-1h4v-3h2v-4h2v-1h2v1h1v5h-2v2h-1v3h-3v2h-9z"/>
-        <path fill="var(--shirt)" d="M31 32h6v-1h4v-2h2v3h-3v2h-9z"/>
-        <path fill="var(--skin)" d="M41 28h2v-4h3v3h-2v2h-3z"/>
-      </g>
-    </defs>
-  </svg>
+  <!-- sprites -->
   <main class="shell">
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#352564" d="M1 2h18v13h-7v1h4v2H4v-2h4v-1H1z"/><path fill="#f6f2ff" d="M2 3h16v11H2zM8 15h4v2H8zM5 16h10v1H5z"/><path fill="#38315c" d="M3 4h14v8H3z"/><path fill="#91ffe1" d="M5 6h2v3H5zM13 6h2v3h-2zM8 9h4v1H8z"/></svg></div>
         <div>
           <p class="eyebrow" id="eyebrow">ANTUMI STUDIO</p>
-          <h1 id="title">AI 办公室</h1>
+          <h1 id="title">AI Office</h1>
         </div>
       </div>
       <div class="toolbar">
         <label class="filter-control view-control">
-          <span id="viewLabel">视图</span>
+          <span id="viewLabel">View</span>
           <select id="viewMode">
-            <option value="conversations">会话</option>
-            <option value="teams">团队</option>
+            <option value="conversations">Conversations</option>
+            <option value="teams">Teams</option>
           </select>
         </label>
-        <span class="live" id="live"><span class="live-dot"></span><span id="liveText">实时同步</span></span>
-        <button id="refresh" class="refresh" type="button">刷新</button>
+        <span class="live" id="live"><span class="live-dot"></span><span id="liveText">Live sync</span></span>
+        <button id="refresh" class="refresh" type="button">Refresh</button>
       </div>
     </header>
 
-    <section class="summary" aria-label="办公室概览">
+    <section class="summary" id="summary" aria-label="Office overview">
       <div class="summary-card">
         <span class="summary-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M1 2h12v9H8v1h3v1H3v-1h3v-1H1zM2 3v6h10V3zM4 5h2v2H4zM8 5h2v2H8z"/></svg></span>
-        <span><strong id="activeCount">0</strong><small id="activeLabel">正在工作</small></span>
+        <span><strong id="activeCount">0</strong><small id="activeLabel">Working now</small></span>
       </div>
       <div class="summary-card">
         <span class="summary-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M2 1h10v2h-1v2h-1v1H9v2h1v1h1v2h1v2H2v-2h1V9h1V8h1V6H4V5H3V3H2zM4 3v1h1v1h4V4h1V3zM6 9v1H5v1h4v-1H8V9z"/></svg></span>
-        <span><strong id="waitingCount">0</strong><small id="waitingLabel">等待输入</small></span>
+        <span><strong id="waitingCount">0</strong><small id="waitingLabel">Waiting for input</small></span>
       </div>
       <div class="summary-card">
         <span class="summary-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M5 1h4v1h1v4H9v1H5V6H4V2h1zM4 8h6v1h2v4H2V9h2z"/></svg></span>
-        <span><strong id="staffCount">0</strong><small id="staffLabel">办公室员工</small></span>
+        <span><strong id="staffCount">0</strong><small id="staffLabel">Office staff</small></span>
       </div>
       <div class="summary-card team-summary">
         <span class="summary-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M5 1h4v4H5zM1 5h3v3H1zM10 5h3v3h-3zM5 6h4v2h1v5H4V8h1zM0 9h3v3H0zM11 9h3v3h-3z"/></svg></span>
-        <span><strong id="teamCount">0</strong><small id="teamLabel">团队</small></span>
+        <span><strong id="teamCount">0</strong><small id="teamLabel">Teams</small></span>
       </div>
-      <div class="last-sync" id="lastSync">等待连接…</div>
+      <div class="last-sync" id="lastSync">Connecting…</div>
     </section>
 
-    <section class="team-board" id="teamBoard" aria-label="团队列表"></section>
+    <section class="team-board" id="teamBoard" aria-label="Team list"></section>
 
     <section class="office-frame">
       <div class="office-header">
         <div>
-          <span class="floor-label" id="floorLabel">第 01 层 · 协作区</span>
-          <h2 id="roomTitle">今天也要交付</h2>
+          <span class="floor-label" id="floorLabel">FLOOR 01 · COLLAB ZONE</span>
+          <h2 id="roomTitle">Ship something today</h2>
         </div>
         <div class="office-tools">
           <label class="filter-control" id="statusControl">
-            <span id="statusFilterLabel">显示</span>
+            <span id="statusFilterLabel">Show</span>
             <select id="statusFilter">
-              <option value="all">全部</option>
-              <option value="active">工作中</option>
-              <option value="waiting">等待处理</option>
-              <option value="idle">空闲</option>
+              <option value="all">All</option>
+              <option value="active">Working</option>
+              <option value="waiting">Waiting</option>
+              <option value="idle">Idle</option>
             </select>
           </label>
           <label class="filter-control" id="teamControl" hidden>
-            <span class="sr-only" id="teamFilterLabel">选择团队</span>
+            <span class="sr-only" id="teamFilterLabel">Select team</span>
             <select id="teamFilter"></select>
           </label>
           <label class="search-control">
-            <span class="sr-only" id="searchLabel">搜索员工或会话</span>
-            <input id="searchInput" type="search" autocomplete="off" placeholder="搜索员工或会话" />
+            <span class="sr-only" id="searchLabel">Search staff or conversations</span>
+            <input id="searchInput" type="search" autocomplete="off" placeholder="Search staff or conversations" />
           </label>
           <span class="clock" id="clock"></span>
         </div>
@@ -176,16 +83,16 @@
       <div class="roster-bar" id="rosterBar" hidden>
         <p id="rosterHint"></p>
         <input type="file" id="rosterFile" accept=".json,application/json" hidden />
-        <button class="refresh" type="button" id="importRoster" disabled>导入名单</button>
-        <button class="refresh" type="button" id="clearRoster" hidden>清除名单</button>
+        <button class="refresh" type="button" id="importRoster" disabled>Import roster</button>
+        <button class="refresh" type="button" id="clearRoster" hidden>Clear roster</button>
         <p id="rosterError" role="alert"></p>
       </div>
       <div class="office" id="office" aria-live="polite"></div>
       <div class="office-footer" id="legend">
-        <span class="legend-item"><i class="legend-swatch running"></i><span id="legendRunning">工作中</span></span>
-        <span class="legend-item"><i class="legend-swatch waiting"></i><span id="legendWaiting">等待处理</span></span>
-        <span class="legend-item"><i class="legend-swatch idle"></i><span id="legendIdle">空闲</span></span>
-        <span class="legend-note" id="legendNote">页面只显示插件可读取的普通会话</span>
+        <span class="legend-item"><i class="legend-swatch running"></i><span id="legendRunning">Working</span></span>
+        <span class="legend-item"><i class="legend-swatch waiting"></i><span id="legendWaiting">Waiting</span></span>
+        <span class="legend-item"><i class="legend-swatch idle"></i><span id="legendIdle">Idle</span></span>
+        <span class="legend-note" id="legendNote">Only readable regular conversations appear here</span>
       </div>
     </section>
 

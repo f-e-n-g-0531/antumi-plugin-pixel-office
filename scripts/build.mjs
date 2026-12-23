@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile, copyFile } from 'node:fs/promises'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { build } from 'esbuild'
@@ -23,15 +23,20 @@ await build({
   format: 'esm',
   target: 'node22',
 })
+const page = path.join(root, 'src/page')
 await build({
-  entryPoints: [path.join(root, 'src/page/page.ts')],
-  outfile: path.join(artifact, 'page/page.js'),
+  entryPoints: [path.join(page, 'page.ts'), path.join(page, 'page.css')],
+  outdir: path.join(artifact, 'page'),
   bundle: true,
   format: 'iife',
   target: 'es2022',
 })
-await copyFile(path.join(root, 'src/page/index.html'), path.join(artifact, 'page/index.html'))
-await copyFile(path.join(root, 'src/page/page.css'), path.join(artifact, 'page/page.css'))
+// Keep SVG references local to the sandboxed document.
+const [html, characters, furniture] = await Promise.all(
+  ['index.html', 'characters.svg', 'furniture.svg'].map(name => readFile(path.join(page, name), 'utf8'))
+)
+if (!html.includes('<!-- sprites -->')) throw new Error('Missing sprite insertion point')
+await writeFile(path.join(artifact, 'page/index.html'), html.replace('<!-- sprites -->', () => characters + furniture))
 
 const metadata = JSON.stringify(manifest, null, 2) + '\n'
 await writeFile(path.join(artifact, 'manifest.json'), metadata)

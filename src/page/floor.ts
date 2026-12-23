@@ -1,53 +1,23 @@
-import type { OfficeConversation, Team } from '../office'
-import type { Status } from './conversations'
+import { appearance, workstation } from './sprites.ts'
+import type { Team } from '../office'
+import type { ConversationRow } from './conversations'
 import type { Member, TeamGroup } from './roster'
 
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[character] ?? character))
 
-// Keep the same character through filtering and status changes.
-const appearance = (id: string) => {
-  let seed = 0
-  for (const char of id) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0
-  return `look-${seed % 6}`
-}
-
-const screen = {
-  member: '<path fill="#c3afff" d="M63 20h3v1h1v3h-5v-3h1zM61 25h7v1h1v2h-9v-2h1z"/>',
-  running: '<path fill="#70edc3" d="M57 20h5v1h-5zM59 22h7v1h-7zM59 24h3v1h-3zM57 26h8v1h-8z"/><path fill="#ffa58a" d="M64 20h4v1h-4zM64 24h7v1h-7z"/><path class="cursor" fill="white" d="M66 26h1v2h-1z"/>',
-  starting: '<path fill="#868ebc" d="M57 23h15v3H57z"/><path class="progress" fill="#ffe180" d="M57 23h15v3H57z"/>',
-  waiting: '<path fill="#ffd77b" d="M63 20h3v5h-3zM63 26h3v2h-3z"/>',
-  idle: '<path fill="#82d9ff" d="M60 21h2v3h-2zM67 21h2v3h-2zM62 25h5v1h-5z"/>',
-  failed: '<path fill="#ff8495" d="M61 20h2v2h-2zM66 20h2v2h-2zM63 22h3v3h-3zM61 25h2v2h-2zM66 25h2v2h-2z"/>',
-  interrupted: '<path fill="#f5b9ff" d="M61 21h2v6h-2zM66 21h2v6h-2z"/>',
-  stopped: '',
-}
-
-const workstation = (status: keyof typeof screen) => `
-  <div class="scene" aria-hidden="true">
-    <svg viewBox="0 0 96 60" shape-rendering="crispEdges">
-      <use href="#window"/>
-      <path opacity=".17" d="M3 52h13v2h70v2H68v1H12v-2H3z"/>
-      <use href="#plant"/>
-      <use href="#chair"/>
-      <use href="#legs"/>
-      <use href="#desk"/>
-      ${screen[status]}
-      ${status === 'failed' ? '<path class="smoke" fill="#a582ab" d="M60 13h5v3h-5zM64 9h4v4h-4zM59 5h6v3h-6z"/>' : ''}
-      <use href="#hoodie"/>
-      ${status === 'waiting'
-        ? '<use class="waving" href="#wave"/>'
-        : '<g class="far-arm"><path d="M30 31h6v1h8v4H30z"/><path fill="var(--shirt)" d="M31 32h4v1h8v2H31z"/><use href="#hand" x="5" y="-1"/></g>'}
-      <g class="near-arm"><use href="#hand"/><use href="#sleeve"/></g>
-      <g class="head">
-        <use href="#head"/>
-        <use class="bun" href="#bun"/>
-        <use class="tuft" href="#tuft"/>
-        <path class="eye" d="M33 21h2v3h-2z"/>
-      </g>
-    </svg>
-  </div>`
+const commons = `<div class="commons" aria-hidden="true">
+  <svg class="washroom" viewBox="0 0 72 86"><use href="#washroom"/></svg>
+  <svg class="coffee" viewBox="0 0 104 86"><use href="#cafe"/>
+    <path class="pour" fill="#d69661" d="M51 34h1v6h-1z"/>
+  </svg>
+  <svg class="panorama" viewBox="0 0 144 86"><use href="#panorama"/></svg>
+  <svg class="water" viewBox="0 0 64 86"><use href="#cooler"/>
+    <path class="pour" fill="#a7edff" d="M35 42h1v6h-1z"/>
+  </svg>
+  <svg class="sofa" viewBox="0 0 148 86"><use href="#lounge"/></svg>
+</div>`
 
 export function floorMarkup(text: (zh: string, en: string) => string, time: (at: number) => string) {
   const labels = {
@@ -55,26 +25,37 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     waiting: text('等输入', 'Waiting'),
     idle: text('空闲', 'Idle'),
     starting: text('启动中', 'Starting'),
-    stopped: text('已停止', 'Stopped'),
     failed: text('失败', 'Failed'),
     interrupted: text('中断', 'Interrupted'),
   }
 
-  function employee({ conversation, status }: { conversation: OfficeConversation; status: Status }) {
+  function employee({ conversation, status, label }: ConversationRow) {
     const title = conversation.title.trim() || text('未命名会话', 'Untitled conversation')
     const updated = time(conversation.updatedAt)
     const staff = conversation.agentLabel.trim() || text('未命名智能体', 'Unnamed agent')
-    return `<article class="employee state-${status} ${appearance(conversation.id)}" tabindex="0" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${staff} · ${title}`)}">
+    const look = appearance(conversation.id)
+    const available = label === 'idle' ? ' data-can-rest' : ''
+    return `<article class="employee state-${status} ${look}" data-look="${look}"${available} tabindex="0" title="${escapeHtml(title)}" aria-label="${escapeHtml(`${staff} · ${title}`)}">
       ${workstation(status)}
       <div class="employee-head">
         <div>
           <p class="employee-name">${escapeHtml(staff)}</p>
           <p class="employee-title">${escapeHtml(title)}</p>
         </div>
-        <span class="state-label">${labels[status]}</span>
+        <span class="state-label">${labels[label]}</span>
       </div>
-      <div class="employee-meta"><span>${escapeHtml(updated || text('刚刚', 'Just now'))}</span></div>
+      <div class="employee-meta"><span data-updated="${Number(conversation.updatedAt)}">${escapeHtml(updated)}</span></div>
     </article>`
+  }
+
+  function studios(rows: ConversationRow[]) {
+    const capacity = 12
+    const sections = []
+    for (let start = 0; start < rows.length; start += capacity) {
+      const seats = rows.slice(start, start + capacity).map(employee).join('')
+      sections.push(`<section class="studio">${commons}<div class="desks">${seats}</div></section>`)
+    }
+    return sections.join('')
   }
 
   const memberHtml = (member: Member): string => {
@@ -117,5 +98,5 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     return `<div class="empty"><div><div class="empty-art">${filtered ? '⌕' : '⌂'}</div><strong>${title}</strong><span>${hint}</span></div></div>`
   }
 
-  return { employee, teams, board, empty }
+  return { employee, studios, teams, board, empty }
 }

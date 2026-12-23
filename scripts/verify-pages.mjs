@@ -4,6 +4,10 @@ import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { unzipSync, strFromU8 } from 'fflate'
 import pkg from '../package.json' with { type: 'json' }
+import lock from '../package-lock.json' with { type: 'json' }
+
+assert.equal(pkg.license, 'Apache-2.0')
+assert.equal(lock.packages[''].license, pkg.license)
 
 const archivePath = 'dist/' + pkg.name + '-' + pkg.version + '.zip'
 const archive = unzipSync(await readFile(archivePath))
@@ -26,8 +30,14 @@ for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCoun
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 const pageScript = strFromU8(archive['page/page.js'])
+const css = strFromU8(archive['page/page.css'])
+assert.doesNotMatch(css, /@import\b/, 'CSS dependencies must be bundled')
+for (const selector of ['.office-header', '.studio', '.walker']) {
+  assert.ok(css.includes(selector), 'missing packaged style: ' + selector)
+}
+assert.ok(!html.includes('<!-- sprites -->'), 'sprite markup was not inserted')
 assert.ok(pageScript.includes('getOfficeState'), 'missing office page request')
-const parts = new Set(Array.from(pageScript.matchAll(/<use\b[^>]*href="#([^"]+)"/g), match => match[1]))
+const parts = new Set(Array.from((pageScript + html).matchAll(/<use\b[^>]*href="#([^"]+)"/g), match => match[1]))
 for (const id of ['chair', 'legs', 'desk', 'hand']) {
   assert.ok(parts.has(id), 'missing workstation part: ' + id)
 }

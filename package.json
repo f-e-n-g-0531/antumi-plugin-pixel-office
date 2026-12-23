@@ -4,7 +4,7 @@
   "description": "A pixel-art office that shows Antumi agents at work in real time",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22.13"
   },

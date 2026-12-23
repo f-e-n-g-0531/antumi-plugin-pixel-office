@@ -1,10 +1,15 @@
 import type { OfficeConversation } from '../office'
 
 const statusOrder = {
-  running: 0, starting: 1, waiting: 2, failed: 3, interrupted: 4, idle: 5, stopped: 6,
+  running: 0, starting: 1, waiting: 2, failed: 3, interrupted: 4, idle: 5, stopped: 5,
 }
 
-export type Status = keyof typeof statusOrder
+type Status = keyof typeof statusOrder
+export type ConversationRow = {
+  conversation: OfficeConversation
+  status: Status
+  label: Exclude<Status, 'stopped'>
+}
 
 function statusOf({ state, lastTurn }: OfficeConversation): Status {
   if (state === 'stopped' && (lastTurn === 'failed' || lastTurn === 'interrupted')) return lastTurn
@@ -26,11 +31,13 @@ export function conversationList(conversations: OfficeConversation[]) {
   let waiting = 0
   const rows = conversations.map(conversation => {
     const status = statusOf(conversation)
-    const filter = status === 'running' || status === 'starting' ? 'active' : status
+    // Keep the sleeping pose when the agent process has exited normally.
+    const label: ConversationRow['label'] = status === 'stopped' ? 'idle' : status
+    const filter = label === 'running' || label === 'starting' ? 'active' : label
     if (filter === 'active') active++
     if (filter === 'waiting') waiting++
     const search = `${conversation.agentLabel} ${conversation.title}`.toLocaleLowerCase()
-    return { conversation, status, filter, search }
+    return { conversation, status, label, filter, search }
   })
   rows.sort((a, b) => statusOrder[a.status] - statusOrder[b.status]
     || b.conversation.updatedAt - a.conversation.updatedAt)

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { conversationList, sameConversations } from '../src/page/conversations.ts'
 import { floorMarkup } from '../src/page/floor.ts'
+import { officeLocale } from '../src/page/locale.ts'
 
 const states = ['stopped', 'idle', 'interrupted', 'failed', 'waiting', 'starting', 'running', 'running']
 const conversations = states.map((state, i) => {
@@ -20,6 +21,8 @@ assert.equal(list.waiting, 1)
 assert.equal(list.matching('active', 'studio').length, 3)
 assert.equal(list.matching('waiting', 'task 4').length, 1)
 assert.equal(list.matching('idle', 'task 4').length, 0)
+assert.deepEqual(list.matching('idle', '').map(row => row.status), ['idle', 'stopped'])
+assert.equal(list.matching('idle', 'task 0')[0].label, 'idle')
 assert.equal(list.total, 8)
 assert.equal(sameConversations(conversations, structuredClone(conversations)), true)
 for (const change of [{ title: 'Renamed' }, { state: 'idle' }, { lastTurn: 'failed' }, { updatedAt: 2 }, { agentLabel: 'B' }]) {
@@ -28,10 +31,39 @@ for (const change of [{ title: 'Renamed' }, { state: 'idle' }, { lastTurn: 'fail
   assert.equal(sameConversations(conversations, next), false)
 }
 const floor = floorMarkup((zh, en) => en, String)
+const many = Array.from({ length: 400 }, (_, id) => ({
+  ...all[0], conversation: { ...all[0].conversation, id: String(id) },
+}))
+const studios = floor.studios(many)
+assert.equal(studios.match(/class="studio"/g).length, 34)
+assert.equal(studios.match(/class="employee /g).length, 400)
+for (const area of ['washroom', 'cafe', 'cooler', 'lounge']) {
+  assert.equal(studios.split('href="#' + area + '"').length - 1, 34)
+}
+const look = row => floor.employee(row).match(/data-look="([^"]+)"/)[1]
+assert.ok(new Set(many.map(look)).size > 100)
+assert.equal(look(all[0]), look({ ...all[0], status: 'idle', label: 'idle' }))
 for (const row of all) {
   const html = floor.employee(row)
   assert.ok(html.includes('state-' + row.status))
   assert.ok(html.includes('Studio &lt;A&gt;'))
   assert.ok(html.includes('href="#chair"'))
+  assert.equal(html.includes(' data-can-rest'), row.label === 'idle')
 }
-console.log('Conversation ordering, totals, filters, refresh and desk markup OK')
+assert.doesNotMatch(floor.teams([{ name: 'Group', members: [{ id: '1', name: 'Test', leader: true }], total: 1 }], true), /data-can-rest/)
+const midnight = new Date(2027, 0, 1)
+const before = midnight.getTime() - 60000
+for (const language of ['zh', 'zh-CN', 'zh-Hant-TW', 'ZH_hk', 'en', 'en-US', 'ja', 'de-DE', 'fr', '']) {
+  const chinese = ['zh', 'zh-CN', 'zh-Hant-TW', 'ZH_hk'].includes(language)
+  const { locale, text, time, updatedAt } = officeLocale(language)
+  assert.equal(locale, chinese ? 'zh-CN' : 'en')
+  assert.equal(updatedAt(before, new Date(before)), time(before))
+  assert.match(updatedAt(before, midnight), /2026/)
+  assert.match(updatedAt(midnight.getTime(), new Date(2027, 0, 4)), /2027/)
+  assert.equal(updatedAt(NaN), '—')
+  const markup = floorMarkup(text, updatedAt)
+  for (const row of list.matching('idle', '')) {
+    assert.ok(markup.employee(row).includes(chinese ? '>空闲<' : '>Idle<'))
+  }
+}
+console.log('Conversation ordering, filters, desk markup, languages and midnight rollover OK')
