@@ -1,22 +1,24 @@
-// Keep the same character through filtering and status changes.
-export const appearance = (id: string) => {
-  let seed = 2166136261
-  for (const char of id) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619)
-  seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b) >>> 0
-  return `look-${seed % 6} hat-${(seed >>> 6) % 7} outfit-${(seed >>> 12) % 4} accent-${(seed >>> 20) % 5}`
+import { appearance, wardrobe } from './wardrobe.ts'
+
+export const facilities = `
+  <svg class="washroom" viewBox="0 0 72 86"><use href="#washroom"/></svg>
+  <svg class="coffee" viewBox="0 0 104 86"><use href="#cafe"/>
+    <path class="pour" fill="#d69661" d="M51 34h1v6h-1z"/>
+  </svg>
+  <svg class="panorama" viewBox="0 0 144 86"><use href="#panorama"/></svg>
+  <svg class="water" viewBox="0 0 64 86"><use href="#cooler"/>
+    <path class="pour" fill="#a7edff" d="M35 42h1v6h-1z"/>
+  </svg>
+  <svg class="sofa" viewBox="0 0 148 86"><use href="#lounge"/></svg>`
+
+export function portrait(seed: number) {
+  const { torso, head } = wardrobe(seed)
+  return `<svg viewBox="6 0 44 44" shape-rendering="crispEdges">${torso}${head}</svg>`
 }
 
-const torso = `<use href="#hoodie"/><use class="vest" href="#vest"/><use class="stripes" href="#stripes"/><use class="scarf" href="#scarf"/>`
-const head = `<g class="head">
-  <use href="#head"/><use class="bun" href="#bun"/><use class="tuft" href="#tuft"/>
-  <use class="cap" href="#cap"/><use class="beanie" href="#beanie"/>
-  <use class="sprout" href="#sprout"/><use class="bow" href="#bow"/>
-  <path class="eye" d="M33 21h2v3h-2z"/>
-</g>`
-
-export const portrait = `<svg viewBox="6 0 44 44" shape-rendering="crispEdges">${torso}${head}</svg>`
-
-export const walker = `<svg viewBox="0 0 56 56" shape-rendering="crispEdges">
+export function walker(seed: number) {
+  const { torso, head } = wardrobe(seed)
+  return `<svg viewBox="0 0 56 56" shape-rendering="crispEdges">
   <path opacity=".18" d="M14 53h29v3H14z"/>
   <g class="stride"><use class="back-foot" href="#shoe" x="27" y="38"/><use class="front-foot" href="#shoe" x="21" y="38"/></g>
   <use href="#legs" class="sitting"/>
@@ -27,6 +29,7 @@ export const walker = `<svg viewBox="0 0 56 56" shape-rendering="crispEdges">
     ${head}
   </g>
 </svg>`
+}
 
 const screen = {
   member: '<path fill="#c3afff" d="M63 20h3v1h1v3h-5v-3h1zM61 25h7v1h1v2h-9v-2h1z"/>',
@@ -45,12 +48,8 @@ const lamp = '<use href="#lamp"/>'
 const cup = '<use href="#cup"/>'
 const accessories = [fern, books, lamp, cup, books, fern, lamp, cup, fern, cup, books, lamp]
 
-export const workstation = (status: keyof typeof screen, index: number) => `
-  <span class="scene" aria-hidden="true">
-    <svg viewBox="0 0 96 60" shape-rendering="crispEdges" data-pose="${status}" data-facing="${index % 2 ? 'left' : 'right'}"></svg>
-  </span>`
-
-function deskParts(status: keyof typeof screen, index: number) {
+function deskParts(status: keyof typeof screen, index: number, seed: number) {
+  const { torso, head } = wardrobe(seed)
   return `
       <path d="M85 37h12v5H85z"/><path fill="var(--edge, #ffd094)" d="M85 38h12v2H85z"/>
       <path opacity=".17" d="M3 52h13v2h70v2H68v1H12v-2H3z"/>
@@ -74,11 +73,28 @@ function isPose(value: string): value is keyof typeof screen {
   return Object.hasOwn(screen, value)
 }
 
-// Keep the SVG viewport and keyboard target in place when the artwork is unloaded.
+const decorations = new Map([
+  ['bookcase', '<use href="#bookcase"/>'],
+  ['reading', '<use href="#reading"/>'],
+  ['planter', '<use href="#planter"/>'],
+])
+
+// Furniture keeps its viewBox. Empty desk buttons reserve the same space in CSS.
 export function drawDesks(room: HTMLElement, nearby: boolean) {
-  room.querySelectorAll<SVGSVGElement>('svg[data-pose]').forEach((svg, index) => {
-    const pose = svg.dataset.pose
-    if (!nearby) svg.replaceChildren()
-    else if (pose && isPose(pose)) svg.innerHTML = deskParts(pose, index)
+  const commons = room.querySelector('.commons')
+  if (commons) {
+    commons.innerHTML = nearby ? facilities : ''
+    room.querySelectorAll<SVGSVGElement>('svg[data-art]').forEach(svg => {
+      svg.innerHTML = nearby ? decorations.get(svg.dataset.art ?? '') ?? '' : ''
+    })
+  }
+  room.querySelectorAll<HTMLElement>('.employee').forEach((desk, index) => {
+    if (!nearby) return desk.replaceChildren()
+    const { pose, person } = desk.dataset
+    if (!pose || !isPose(pose) || person === undefined) return
+    const { look, seed } = appearance(person)
+    desk.innerHTML = `<span class="scene ${look}" aria-hidden="true">
+      <svg viewBox="0 0 96 60" shape-rendering="crispEdges">${deskParts(pose, index, seed)}</svg>
+    </span>`
   })
 }

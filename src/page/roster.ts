@@ -41,6 +41,29 @@ export function readRoster(input: unknown, visible?: Team[]): Roster {
   return { kind: 'office-roster', teams }
 }
 
+// Large rosters can outgrow the host's 32 KiB page state. readRoster puts the lead first.
+export function rosterState(roster: Roster | null) {
+  if (!roster || new TextEncoder().encode(JSON.stringify(roster)).length <= 32 * 1024) return roster
+  return {
+    kind: 'office-seats',
+    teams: roster.teams.map(({ id, members }) => [id, members.map(member => [member.id, member.name])]),
+  }
+}
+
+export function restoreRoster(input: unknown): Roster {
+  if (!record(input) || input.kind !== 'office-seats') return readRoster(input)
+  if (!Array.isArray(input.teams)) throw new Error('Invalid saved roster')
+  const teams = input.teams.map(team => {
+    if (!Array.isArray(team) || !Array.isArray(team[1])) throw new Error('Invalid saved team')
+    const members = team[1].map((pair: unknown, index: number) => {
+      if (!Array.isArray(pair)) throw new Error('Invalid saved member')
+      return { id: pair[0], name: pair[1], leader: index === 0 }
+    })
+    return { id: team[0], members }
+  })
+  return readRoster({ kind: 'office-roster', teams })
+}
+
 export function teamGroups(teams: Team[], roster: Roster | null, selected: string, query: string): TeamGroup[] {
   const byTeam = new Map(roster?.teams.map(team => [team.id, team.members]))
   return teams.filter(team => !selected || team.id === selected).flatMap(team => {
@@ -49,28 +72,6 @@ export function teamGroups(teams: Team[], roster: Roster | null, selected: strin
     const shown = all ? members : members?.filter(member => member.name.toLocaleLowerCase().includes(query))
     return all || shown?.length ? [{ ...team, members: shown, total: members?.length }] : []
   })
-}
-
-// Keep small teams together. Only a team larger than a room needs to be split.
-export function teamRooms(groups: TeamGroup[], capacity: number) {
-  type Room = (TeamGroup & { members: Member[] })[]
-  const rooms: Room[] = []
-  let room: Room = []
-  let used = 0
-  for (const group of groups) {
-    if (!group.members) continue
-    for (let start = 0; start < group.members.length; start += capacity) {
-      const members = group.members.slice(start, start + capacity)
-      if (!used || used + members.length > capacity) {
-        room = []
-        rooms.push(room)
-        used = 0
-      }
-      room.push({ ...group, members })
-      used += members.length
-    }
-  }
-  return rooms
 }
 
 export function teamSummary(groups: TeamGroup[]) {

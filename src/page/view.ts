@@ -4,11 +4,11 @@ import { bindControls, byId } from './controls.ts'
 import { floorMarkup } from './floor.ts'
 import { officeLocale } from './locale.ts'
 import { bindRooms } from './rooms.ts'
-import { teamGroups, teamSummary, type Roster } from './roster.ts'
+import { teamGroups, teamSummary } from './roster.ts'
 import { bindRoster } from './roster-controls.ts'
 import { bindProfile } from './profile.ts'
 
-export function officeView(language: string, savedRoster: unknown, persist: (value: Roster | null) => void) {
+export function officeView(language: string, savedRoster: unknown, persist: (value: unknown) => void) {
   const locale = officeLocale(language)
   const { text, time } = locale
   const floor = floorMarkup(text)

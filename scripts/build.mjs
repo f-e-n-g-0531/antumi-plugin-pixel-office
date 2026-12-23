@@ -32,11 +32,11 @@ await build({
   target: 'es2022',
 })
 // Keep SVG references local to the sandboxed document.
-const [html, characters, furniture] = await Promise.all(
-  ['index.html', 'characters.svg', 'furniture.svg'].map(name => readFile(path.join(page, name), 'utf8'))
+const [html, ...sprites] = await Promise.all(
+  ['index.html', 'characters.svg', 'wardrobe.svg', 'furniture.svg'].map(name => readFile(path.join(page, name), 'utf8'))
 )
 if (!html.includes('<!-- sprites -->')) throw new Error('Missing sprite insertion point')
-await writeFile(path.join(artifact, 'page/index.html'), html.replace('<!-- sprites -->', () => characters + furniture))
+await writeFile(path.join(artifact, 'page/index.html'), html.replace('<!-- sprites -->', () => sprites.join('')))
 
 const metadata = JSON.stringify(manifest, null, 2) + '\n'
 await writeFile(path.join(artifact, 'manifest.json'), metadata)

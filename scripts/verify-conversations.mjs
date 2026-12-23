@@ -43,15 +43,15 @@ assert.deepEqual(updated.flatMap((html, i) => html === sections[i] ? [] : [i]), 
 assert.doesNotMatch(studios, /href="#chair"/)
 assert.equal(studios.match(/class="studio"/g).length, 34)
 assert.equal(studios.match(/class="island"/g).length, 100)
-assert.equal(studios.match(/href="#bookcase"/g).length, 33)
-assert.equal(studios.match(/href="#reading"/g).length, 1)
+assert.equal(studios.match(/data-art="bookcase"/g).length, 33)
+assert.equal(studios.match(/data-art="reading"/g).length, 1)
+assert.doesNotMatch(studios, /<use\b/)
 assert.equal(studios.match(/class="employee /g).length, 400)
-for (const area of ['washroom', 'cafe', 'cooler', 'lounge']) {
-  assert.equal(studios.split('href="#' + area + '"').length - 1, 34)
-}
-const look = row => floor.employee(row).match(/data-look="([^"]+)"/)[1]
-assert.ok(new Set(many.map(look)).size > 100)
-assert.equal(look(all[0]), look({ ...all[0], status: 'idle', label: 'idle' }))
+assert.equal(studios.match(/class="commons" aria-hidden="true"><\/div>/g).length, 34)
+assert.equal(studios.match(/><\/button>/g).length, 400)
+const person = row => floor.employee(row).match(/data-person="([^"]+)"/)[1]
+assert.equal(new Set(many.map(person)).size, 400)
+assert.equal(person(all[0]), person({ ...all[0], status: 'idle', label: 'idle' }))
 for (const row of all) {
   const html = floor.employee(row)
   assert.ok(html.includes('state-' + row.status))

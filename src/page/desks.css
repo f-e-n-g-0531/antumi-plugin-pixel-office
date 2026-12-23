@@ -5,6 +5,15 @@
   align-items: start;
   padding: 52px 3.5cqw 32px;
 }
+.open-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 216px), 1fr));
+  align-items: start;
+  gap: 54px clamp(16px, 2.4cqw, 38px);
+  padding: 60px 3cqw 36px;
+}
+.open-plan .island { padding-inline: 4px; }
+.open-plan .bench { row-gap: 16px; }
 .island {
   --carpet: #658d93;
   --thread: #abd2bc;
@@ -13,13 +22,13 @@
   position: relative;
   padding: 15px 10px;
 }
-.island:nth-child(2) {
+.island:nth-child(3n+2) {
   --carpet: #9276a2;
   --thread: #e0bfce;
   --desk: #ac6450;
   --edge: #f5bb89;
 }
-.island:nth-child(3) {
+.island:nth-child(3n) {
   --carpet: #b96555;
   --thread: #fed39b;
   --desk: #c78a54;
@@ -61,8 +70,8 @@
 .scene { display: block; }
 .bench .employee:only-child { grid-column: span 2; width: 56%; justify-self: center; }
 .bench .employee:last-child:nth-child(odd) .scene svg { margin-inline: auto; }
-.scene svg[data-facing=left] { transform: scaleX(-1); margin-left: 0; }
-.scene svg[data-facing=right] { margin-right: 0; }
+.employee[data-facing=left] svg { transform: scaleX(-1); margin-left: 0; }
+.employee[data-facing=right] svg { margin-right: 0; }
 .away .seated { display: none; }
 .island h3 {
   width: fit-content;

@@ -1,12 +1,12 @@
 import type { Team } from '../office'
 import { byId, control } from './controls.ts'
 import type { OfficeLocale } from './locale'
-import { readRoster, type Roster } from './roster.ts'
+import { readRoster, restoreRoster, rosterState, type Roster } from './roster.ts'
 
 export function bindRoster(
   text: OfficeLocale['text'],
   savedRoster: unknown,
-  persist: (value: Roster | null) => void,
+  persist: (value: unknown) => void,
   onChange: () => void,
 ) {
   const rosterFile = control('rosterFile', HTMLInputElement)
@@ -27,7 +27,7 @@ export function bindRoster(
   }
 
   try {
-    setRoster(savedRoster ? readRoster(savedRoster) : null)
+    setRoster(savedRoster ? restoreRoster(savedRoster) : null)
   } catch {
     setRoster(null)
     rosterError.textContent = text('请重新导入名单。', 'Please import the roster again.')
@@ -38,7 +38,7 @@ export function bindRoster(
   function saveRoster(value: Roster | null) {
     rosterError.textContent = ''
     try {
-      persist(value)
+      persist(rosterState(value))
     } catch {
       rosterError.textContent = text('名单超过 32 KiB，仅本次打开有效。', 'Roster exceeds 32 KiB. Available only until this page closes.')
       persist(null)

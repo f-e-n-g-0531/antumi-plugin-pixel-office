@@ -1,17 +1,47 @@
-.look-0 { --shirt: #9176f5; --hair: #523454; --skin: #ffcc9d; }
-.look-1 { --shirt: #209f9b; --hair: #9e5138; --skin: #ffd4ab; }
-.look-2 { --shirt: #ffab4a; --hair: #323658; --skin: #d88f66; }
-.look-3 { --shirt: #618fee; --hair: #da843e; --skin: #ffcb98; }
-.look-4 { --shirt: #ea7291; --hair: #3f2f42; --skin: #df9f77; }
-.look-5 { --shirt: #4db680; --hair: #774d99; --skin: #ffcea3; }
+.look-0 { --shirt: #9176f5; }
+.look-1 { --shirt: #209f9b; }
+.look-2 { --shirt: #ffab4a; }
+.look-3 { --shirt: #618fee; }
+.look-4 { --shirt: #ea7291; }
+.look-5 { --shirt: #4db680; }
+.look-6 { --shirt: #ec624d; }
+.look-7 { --shirt: #f0e5cd; }
+.look-8 { --shirt: #46558a; }
+.look-9 { --shirt: #9ad457; }
+.skin-0 { --skin: #ffcc9d; }
+.skin-1 { --skin: #ffd4ab; }
+.skin-2 { --skin: #d88f66; }
+.skin-3 { --skin: #ffb79b; }
+.skin-4 { --skin: #bd795a; }
+.hair-0 { --hair: #523454; }
+.hair-1 { --hair: #9e5138; }
+.hair-2 { --hair: #323658; }
+.hair-3 { --hair: #da843e; }
+.hair-4 { --hair: #3f2f42; }
+.hair-5 { --hair: #774d99; }
+.hair-6 { --hair: #357d8b; }
+.hair-7 { --hair: #df7091; }
+.hair-8 { --hair: #f2c368; }
+.hair-9 { --hair: #b0bbd5; }
 .accent-0 { --accent: #f26369; }
 .accent-1 { --accent: #60bfaa; }
 .accent-2 { --accent: #ffae43; }
 .accent-3 { --accent: #9c83fb; }
 .accent-4 { --accent: #618eed; }
-.bun, .tuft, .cap, .beanie, .sprout, .bow, .vest, .scarf, .stripes { display: none; }
-.hat-1 .bun, .hat-2 .tuft, .hat-3 .cap, .hat-4 .beanie, .hat-5 .sprout, .hat-6 .bow,
-.outfit-1 .vest, .outfit-2 .stripes, .outfit-3 .scarf { display: inline; }
+.accent-5 { --accent: #47385c; }
+.accent-6 { --accent: #e7619b; }
+.accent-7 { --accent: #85ba42; }
+.denim-0 { --pants: #576494; }
+.denim-1 { --pants: #446879; }
+.denim-2 { --pants: #946554; }
+.denim-3 { --pants: #76608e; }
+.denim-4 { --pants: #404364; }
+.kicks-0 { --shoes: #f9ecda; }
+.kicks-1 { --shoes: #fa6350; }
+.kicks-2 { --shoes: #3ed6c1; }
+.kicks-3 { --shoes: #ffc14d; }
+.kicks-4 { --shoes: #a992ff; }
+.kicks-5 { --shoes: #709df8; }
 
 .eye { transform-origin: 34px 24px; animation: blink 4.4s steps(1) infinite; }
 .state-running .near-arm { animation: tap .42s steps(1) infinite; }
@@ -24,7 +54,7 @@
 .state-interrupted .head { transform: translate(5px, 5px) rotate(18deg); transform-origin: 29px 29px; }
 :is(.state-interrupted, .state-stopped) .eye { animation: none; transform: scaleY(.34); }
 .state-stopped .scene { filter: saturate(.4); }
-.studio:not(.in-view) .scene * { animation: none; }
+.studio:not(.in-view) .island:not(.in-view) .scene * { animation: none; }
 
 @keyframes tap { 50% { transform: translateY(-1px); } }
 @keyframes blink { 94% { transform: scaleY(.34); } 98% { transform: none; } }

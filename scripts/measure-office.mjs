@@ -33,14 +33,18 @@ async function measure(build) {
       state: ['stopped', 'idle', 'stopped', 'stopped', 'running'][i % 5],
       lastTurn: ['completed', null, 'failed', 'interrupted', null][i % 5],
     }))
+    const teams = Array.from({ length: 250 }, (_, id) => ({ id: String(id), name: 'Team ' + id }))
+    const state = { kind: 'office-roster', teams: teams.map(({ id }) => ({
+      id, members: Array.from({ length: 4 }, (_, j) => ({ id: String(j), name: 'Member ' + id + '-' + j, leader: j === 0 })),
+    })) }
     let version = 0
     addEventListener('message', ({ data, source }) => {
       const send = (kind, extra) => source.postMessage({ antumiPluginPage: data.antumiPluginPage, kind, ...extra }, '*')
-      if (data.kind === 'ready') send('init', { locale: 'en', theme: { scheme: 'light', variables: {} }, state: null })
+      if (data.kind === 'ready') send('init', { locale: 'en', theme: { scheme: 'light', variables: {} }, state })
       if (data.kind === 'subscribe') send('subscribed', { granted: data.events, refused: [] })
       if (data.kind === 'call') {
         conversations[399].title = 'Changed ' + (++version)
-        send('response', { id: data.id, result: { conversations, total: 400, teams: [], generatedAt: Date.now() } })
+        send('response', { id: data.id, result: { conversations, total: 400, teams, generatedAt: Date.now() } })
       }
     })
   })
@@ -74,14 +78,52 @@ async function measure(build) {
     return { open, update, times, nodes, animations, reused }
   })
   const desks = frame.locator('.employee')
-  assert.equal(await desks.count(), 400)
-  for (const desk of [desks.last(), desks.first()]) {
-    await desk.scrollIntoViewIfNeeded()
-    await desk.locator('use[href="#chair"]').waitFor({ state: 'attached' })
+  async function checkFloor(count) {
+    const height = () => frame.locator('#office').evaluate(el => el.getBoundingClientRect().height)
+    const initial = await height()
+    for (const desk of [desks.last(), desks.first()]) {
+      await desk.scrollIntoViewIfNeeded()
+      await desk.locator('use[href="#chair"]').waitFor({ state: 'attached' })
+      assert.equal(await desks.count(), count)
+      assert.equal(await height(), initial, 'Scroll height changed after mounting desks')
+    }
   }
+  await checkFloor(400)
+  const team = await frame.evaluate(async () => {
+    const office = document.querySelector('#office')
+    const next = () => new Promise(resolve => requestAnimationFrame(resolve))
+    async function change(id, value, event) {
+      const control = document.getElementById(id)
+      const start = performance.now()
+      control.value = value
+      control.dispatchEvent(new Event(event))
+      for (let i = 0; i < 3; i++) await next()
+      return Math.round(performance.now() - start)
+    }
+    window.scrollTo(0, 0)
+    const teamOpen = await change('viewMode', 'teams', 'change')
+    const teamNodes = office.querySelectorAll('*').length
+    const teamTimes = []
+    for (const value of ['Member 249-3', '', 'Member 0-2', '']) {
+      teamTimes.push(await change('searchInput', value, 'input'))
+      if (office.querySelectorAll('.member').length !== (value ? 1 : 1000)) throw new Error('Missing member')
+    }
+    const height = office.offsetHeight
+    const frames = []
+    let previous = await next()
+    for (let i = 1; i <= 48; i++) {
+      window.scrollTo(0, i * 68)
+      const now = await next()
+      frames.push(now - previous)
+      previous = now
+    }
+    if (office.offsetHeight !== height) throw new Error('Scroll height changed')
+    return { teamOpen, teamNodes, teamTimes, frames }
+  })
+  await checkFloor(1000)
   assert.deepEqual(errors, [])
   await page.close()
-  return result
+  return { ...result, ...team }
 }
 
 try {
@@ -96,6 +138,10 @@ try {
   console.table(samples.map((runs, i) => ({
     build: builds[i], openMs: median(runs.map(r => r.open)), updateMs: median(runs.map(r => r.update)),
     filterMs: median(runs.flatMap(r => r.times)), nodes: median(runs.map(r => r.nodes)),
+    teamMs: median(runs.map(r => r.teamOpen)), teamNodes: median(runs.map(r => r.teamNodes)),
+    searchMs: median(runs.flatMap(r => r.teamTimes)),
+    scrollP95ms: Math.round(runs.flatMap(r => r.frames).sort((a, b) => a - b)[Math.floor(runs.length * 48 * .95)]),
+    scrollMs: Math.round(median(runs.map(r => r.frames.reduce((sum, t) => sum + t, 0)))),
     animations: median(runs.map(r => r.animations)), reused: runs.every(r => r.reused),
   })))
 } finally {

@@ -1,4 +1,5 @@
 import { walker } from './sprites.ts'
+import { appearance } from './wardrobe.ts'
 
 const destinations = {
   coffee: { x: 36, y: 72, stay: 5200 },
@@ -17,14 +18,13 @@ function chairPosition(desk: HTMLElement, origin: Point) {
   const svg = desk.querySelector<SVGSVGElement>('.scene svg')
   if (!svg) throw new Error('Missing desk scenery')
   const scene = svg.getBoundingClientRect()
-  const left = svg.dataset.facing === 'left'
+  const left = desk.dataset.facing === 'left'
   const unit = scene.width / 96
   return { unit, left, chair: { x: scene.left - origin.x + (left ? 68 : 28) * unit, y: scene.top - origin.y + 55 * unit } }
 }
 
-export function orderDesks(room: HTMLElement) {
+export function orderDesks(room: HTMLElement, desks: HTMLElement[]) {
   const origin = room.getBoundingClientRect()
-  const desks = Array.from(room.querySelectorAll<HTMLElement>('.employee'))
   const layers = desks.map(desk => depth(chairPosition(desk, origin).chair.y))
   desks.forEach((desk, i) => { desk.style.zIndex = layers[i] })
 }
@@ -37,8 +37,10 @@ function route(room: HTMLElement, desk: HTMLElement, destination: Destination, s
   const { unit, chair, left } = chairPosition(desk, origin)
   const bounds = (desk.closest('.island') ?? desk).getBoundingClientRect()
   const aisle = (left ? bounds.right : bounds.left) - origin.left
-  const far = common.bottom - origin.top + 8 * unit
-  const near = common.bottom - origin.top + 32 * unit
+  // On a long team floor, stroll along the aisle above the current row.
+  const lane = !station && desk.closest('.open-plan') ? bounds.top - 48 : common.bottom
+  const far = lane - origin.top + 8 * unit
+  const near = lane - origin.top + 32 * unit
   const stop = destinations[destination]
   let target: Point
   if (station) {
@@ -59,14 +61,15 @@ function route(room: HTMLElement, desk: HTMLElement, destination: Destination, s
 }
 
 export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Destination, activity: string) {
-  const station = room.querySelector<SVGSVGElement>('.' + destination)
+  const station = destination === 'stroll' ? null : room.querySelector<SVGSVGElement>('.' + destination)
   if (!station && destination !== 'stroll') throw new Error('Missing station: ' + destination)
   const { steps, unit, target: stop } = route(room, desk, destination, station)
   const actor = document.createElement('div')
   actor.setAttribute('aria-hidden', 'true')
   actor.onclick = () => desk.click()
-  actor.className = 'walker walking ' + desk.dataset.look
-  actor.innerHTML = walker
+  const { look, seed } = appearance(desk.dataset.person ?? '')
+  actor.className = 'walker walking ' + look
+  actor.innerHTML = walker(seed)
   const label = document.createElement('span')
   label.textContent = activity
   actor.append(label)

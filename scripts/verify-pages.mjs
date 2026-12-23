@@ -38,7 +38,8 @@ for (const selector of ['.office-header', '.studio', '.island', '.walker']) {
 }
 assert.ok(!html.includes('<!-- sprites -->'), 'sprite markup was not inserted')
 assert.ok(pageScript.includes('getOfficeState'), 'missing office page request')
-const parts = new Set(Array.from((pageScript + html).matchAll(/<use\b[^>]*href="#([^"]+)"/g), match => match[1]))
+// Dynamic clothing references are verified against rendered characters in verify-walk.
+const parts = new Set(Array.from((pageScript + html).matchAll(/<use\b[^>]*href="#([\w-]+)"/g), match => match[1]))
 for (const id of ['chair', 'legs', 'desk', 'hand']) {
   assert.ok(parts.has(id), 'missing workstation part: ' + id)
 }

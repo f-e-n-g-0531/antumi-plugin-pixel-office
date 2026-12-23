@@ -1,21 +1,23 @@
 import { byId, control } from './controls.ts'
 import type { OfficeLocale } from './locale'
 import { portrait } from './sprites.ts'
+import { appearance } from './wardrobe.ts'
 
 export function bindProfile(office: HTMLElement, { text, updatedAt }: OfficeLocale) {
   const dialog = control('profile', HTMLDialogElement)
   const close = byId('profileClose')
   const avatar = byId('profilePortrait')
-  avatar.innerHTML = portrait
   close.setAttribute('aria-label', text('关闭', 'Close'))
   byId('profileTimeLabel').textContent = text('更新时间', 'Updated')
   let selected: HTMLButtonElement | undefined
 
   function show(button: HTMLButtonElement) {
     selected = button
-    const { look, name, context, status, updated } = button.dataset
+    const { person, name, context, status, updated } = button.dataset
+    const { look, seed } = appearance(person ?? '')
     const member = button.classList.contains('member')
-    avatar.className = look ?? ''
+    avatar.className = look
+    avatar.innerHTML = portrait(seed)
     byId('profileName').textContent = name ?? ''
     byId('profileStatusLabel').textContent = member ? text('角色', 'Role') : text('状态', 'Status')
     byId('profileStatus').textContent = status ?? ''

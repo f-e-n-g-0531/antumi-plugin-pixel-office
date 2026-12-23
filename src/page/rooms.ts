@@ -2,67 +2,90 @@ import { animateStudio } from './breaks.ts'
 import type { OfficeLocale } from './locale'
 import { drawDesks } from './sprites.ts'
 
-function studio(section: Element) {
-  return section.matches('.studio') ? section : section.querySelector('.studio')
+function areas(section: Element) {
+  if (section instanceof HTMLElement && section.matches('.studio')) return [section]
+  const room = section.querySelector<HTMLElement>('.studio')
+  if (!room) return []
+  const plan = room.querySelector('.open-plan')
+  return plan ? Array.from(plan.querySelectorAll<HTMLElement>('.island')) : [room]
 }
 
 export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  const running = new Map<HTMLElement, () => void>()
-  const visible = new Set<HTMLElement>()
+  const running = new Map<HTMLElement, ReturnType<typeof animateStudio>>()
+  const visible = new Map<HTMLElement, Set<HTMLElement>>()
   let previous: string[] = []
 
   function stop(room: HTMLElement) {
-    running.get(room)?.()
+    running.get(room)?.stop()
     running.delete(room)
-    room.classList.remove('in-view')
+    visible.get(room)?.forEach(area => area.classList.remove('in-view'))
   }
 
-  function sync() {
-    for (const room of visible) {
-      if (document.hidden || motion.matches) stop(room)
-      else if (!running.has(room)) {
-        room.classList.add('in-view')
-        running.set(room, animateStudio(room, text))
-      }
+  function syncRoom(room: HTMLElement) {
+    const parts = visible.get(room)
+    if (!parts?.size || document.hidden || motion.matches) {
+      stop(room)
+      if (!parts?.size) visible.delete(room)
+      return
     }
+    parts.forEach(area => area.classList.add('in-view'))
+    const animation = running.get(room) ?? animateStudio(room, text)
+    running.set(room, animation)
+    animation.update(parts)
   }
+  const sync = () => visible.forEach((_, room) => syncRoom(room))
 
-  // Prepare graphics just ahead of scrolling. Only visible rooms run animations.
+  // Both observers can report an area for the first time in the same frame.
+  const loaded = new WeakSet<HTMLElement>()
+  function prepare(area: HTMLElement) {
+    if (loaded.has(area)) return
+    drawDesks(area, true)
+    loaded.add(area)
+  }
   const nearby = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
-      if (target instanceof HTMLElement && office.contains(target)) drawDesks(target, isIntersecting)
+      if (!(target instanceof HTMLElement) || !office.contains(target)) continue
+      if (isIntersecting) prepare(target)
+      else if (loaded.delete(target)) drawDesks(target, false)
     }
   }, { rootMargin: '320px 0px' })
   const viewport = new IntersectionObserver(entries => {
+    const changed = new Set<HTMLElement>()
     for (const { target, isIntersecting } of entries) {
       if (!(target instanceof HTMLElement) || !office.contains(target)) continue
-      if (isIntersecting) visible.add(target)
-      else {
-        visible.delete(target)
-        stop(target)
-      }
+      const room = target.closest<HTMLElement>('.studio')
+      if (!room) continue
+      if (isIntersecting) {
+        prepare(target)
+        if (!visible.has(room)) visible.set(room, new Set())
+        visible.get(room)?.add(target)
+      } else if (visible.get(room)?.delete(target)) {
+        target.classList.remove('in-view')
+      } else continue
+      changed.add(room)
     }
-    sync()
+    changed.forEach(syncRoom)
   })
 
   let width = 0
   new ResizeObserver(([entry]) => {
     if (width === entry.contentRect.width) return
     width = entry.contentRect.width
-    visible.forEach(stop)
+    running.forEach((_, room) => stop(room))
     sync()
   }).observe(office)
   document.addEventListener('visibilitychange', sync)
   motion.addEventListener('change', sync)
 
   function detach(section: Element) {
-    const room = studio(section)
-    if (room instanceof HTMLElement) {
-      nearby.unobserve(room)
-      viewport.unobserve(room)
-      visible.delete(room)
+    for (const area of areas(section)) {
+      nearby.unobserve(area)
+      viewport.unobserve(area)
+      const room = area.closest<HTMLElement>('.studio')
+      if (!room || !visible.has(room)) continue
       stop(room)
+      visible.delete(room)
     }
     section.remove()
   }
@@ -80,10 +103,9 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
     }
     sections.forEach((html, i) => {
       if (previous[i] === html) return
-      const room = studio(office.children[i])
-      if (room) {
-        nearby.observe(room)
-        viewport.observe(room)
+      for (const area of areas(office.children[i])) {
+        nearby.observe(area)
+        viewport.observe(area)
       }
     })
     previous = sections
