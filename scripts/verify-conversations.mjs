@@ -50,7 +50,6 @@ for (const row of all) {
   assert.ok(html.includes('href="#chair"'))
   assert.equal(html.includes(' data-can-rest'), row.label === 'idle')
 }
-assert.doesNotMatch(floor.teams([{ name: 'Group', members: [{ id: '1', name: 'Test', leader: true }], total: 1 }], true), /data-can-rest/)
 const midnight = new Date(2027, 0, 1)
 const before = midnight.getTime() - 60000
 for (const language of ['zh', 'zh-CN', 'zh-Hant-TW', 'ZH_hk', 'en', 'en-US', 'ja', 'de-DE', 'fr', '']) {

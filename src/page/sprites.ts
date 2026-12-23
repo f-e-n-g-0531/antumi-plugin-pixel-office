@@ -40,9 +40,7 @@ const screen = {
 export const workstation = (status: keyof typeof screen) => `
   <div class="scene" aria-hidden="true">
     <svg viewBox="0 0 96 60" shape-rendering="crispEdges">
-      <use class="desk-window" href="#window"/>
       <path opacity=".17" d="M3 52h13v2h70v2H68v1H12v-2H3z"/>
-      <use class="desk-plant" href="#plant"/>
       <use href="#chair"/>
       <use class="seated" href="#legs"/>
       <use href="#desk"/>

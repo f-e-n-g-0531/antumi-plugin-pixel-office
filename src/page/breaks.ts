@@ -1,8 +1,9 @@
-import { takeBreak, type Destination } from './walk.ts'
+import { orderDesks, takeBreak, type Destination } from './walk.ts'
 
 function animateStudio(room: HTMLElement, labels: Record<Destination, string>) {
   const desks = Array.from(room.querySelectorAll<HTMLElement>('[data-can-rest]'))
   if (!desks.length) return () => {}
+  orderDesks(room)
   const activities: Destination[] = ['coffee', 'sofa', 'water', 'washroom', 'stroll']
   const active = new Set<ReturnType<typeof takeBreak>>()
   const limit = Math.min(activities.length, room.clientWidth < 480 ? 2 : 4, Math.ceil(desks.length * .6))

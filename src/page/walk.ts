@@ -10,34 +10,55 @@ const destinations = {
 export type Destination = keyof typeof destinations
 type Point = { x: number; y: number }
 
+// Compare floor contact points, independent of hats, nameplates and departure order.
+const depth = (feet: number) => String(Math.round(feet * 16))
+
+function chairPosition(desk: HTMLElement, origin: Point) {
+  const scene = desk.querySelector('.scene svg')?.getBoundingClientRect()
+  if (!scene) throw new Error('Missing desk scenery')
+  const unit = scene.width / 96
+  return { unit, chair: { x: scene.left - origin.x + 28 * unit, y: scene.top - origin.y + 55 * unit } }
+}
+
+export function orderDesks(room: HTMLElement) {
+  const origin = room.getBoundingClientRect()
+  const desks = Array.from(room.querySelectorAll<HTMLElement>('.employee'))
+  const layers = desks.map(desk => depth(chairPosition(desk, origin).chair.y))
+  desks.forEach((desk, i) => { desk.style.zIndex = layers[i] })
+}
+
 function route(room: HTMLElement, desk: HTMLElement, destination: Destination, station: SVGSVGElement | null) {
   const origin = room.getBoundingClientRect()
-  const scene = desk.querySelector('.scene svg')?.getBoundingClientRect()
   const common = room.querySelector('.commons')?.getBoundingClientRect()
-  if (!scene || !common) throw new Error('Missing studio scenery')
+  if (!common) throw new Error('Missing studio scenery')
   // Map the 96 × 60 desk and the 86-unit common area to the same floor.
-  const unit = scene.width / 96
-  const chair = { x: scene.left - origin.left + 28 * unit, y: scene.top - origin.top + 55 * unit }
+  const { unit, chair } = chairPosition(desk, origin)
   const aisle = desk.getBoundingClientRect().left - origin.left - 13 * unit
-  const lane = common.bottom - origin.top + (destination === 'sofa' || destination === 'coffee' ? 8 : 32) * unit
-  const steps = [chair, { x: aisle, y: chair.y }, { x: aisle, y: lane }]
+  const far = common.bottom - origin.top + 8 * unit
+  const near = common.bottom - origin.top + 32 * unit
   const stop = destinations[destination]
+  let target: Point
   if (station) {
     const bounds = station.getBoundingClientRect()
     const x = bounds.left - origin.left + stop.x * bounds.height / 86
     const feet = destination === 'sofa' ? 55 * bounds.height / 86 + 11 * unit : stop.y * bounds.height / 86
-    steps.push({ x, y: lane }, { x, y: bounds.top - origin.top + feet })
+    target = { x, y: bounds.top - origin.top + feet }
   } else {
     const x = origin.width * (aisle < origin.width / 2 ? .8 : .2)
-    steps.push({ x, y: lane })
+    target = { x, y: (near + far) / 2 }
   }
-  return { steps, unit }
+  // Opposite directions use separate lanes on both legs of the trip.
+  const [out, back] = target.x > aisle ? [near, far] : [far, near]
+  const turn = { x: aisle, y: chair.y }
+  const steps = [chair, turn, { x: aisle, y: out }, { x: target.x, y: out },
+    target, { x: target.x, y: back }, { x: aisle, y: back }, turn, chair]
+  return { steps, unit, target }
 }
 
 export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Destination, activity: string) {
   const station = room.querySelector<SVGSVGElement>('.' + destination)
   if (!station && destination !== 'stroll') throw new Error('Missing station: ' + destination)
-  const { steps, unit } = route(room, desk, destination, station)
+  const { steps, unit, target: stop } = route(room, desk, destination, station)
   const actor = document.createElement('div')
   actor.setAttribute('aria-hidden', 'true')
   actor.className = 'walker walking ' + desk.dataset.look
@@ -51,11 +72,11 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
   desk.dataset.activity = activity
   let position = steps[0]
   let index = 1
-  let direction = 1
   let remaining = 0
   const speed = (.082 + Math.random() * .026) * unit
 
   function draw(point: Point) {
+    if (point.y !== position.y || !actor.style.zIndex) actor.style.zIndex = depth(point.y)
     actor.style.transform = `translate(${Math.round(point.x - 28 * unit)}px, ${Math.round(point.y - 55 * unit)}px)`
     position = point
   }
@@ -68,8 +89,6 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
       station?.classList.remove('busy')
       delete actor.dataset.rest
       actor.classList.add('walking')
-      direction = -1
-      index--
     }
     const target = steps[index]
     const dx = target.x - position.x
@@ -81,13 +100,13 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
       draw({ x: position.x + dx * fraction, y: position.y + dy * fraction })
     } else {
       draw(target)
-      if (index === 0) return false
-      if (index === steps.length - 1) {
+      if (++index === steps.length) return false
+      if (target === stop) {
         remaining = destinations[destination].stay
         actor.classList.remove('walking', 'left')
         actor.dataset.rest = destination
         station?.classList.add('busy')
-      } else index += direction
+      }
     }
     return true
   }

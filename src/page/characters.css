@@ -20,7 +20,7 @@
 .progress { transform-origin: 57px 23px; animation: boot 1.5s steps(5) infinite; }
 .waving { transform-origin: 32px 33px; animation: wave 1.2s steps(3) infinite; }
 .smoke { animation: smoke 1.4s steps(4) infinite; }
-.state-idle .head { animation: breathe 3s steps(2) infinite; }
+:is(.state-idle, .member) .head { animation: breathe 3s steps(2) infinite; }
 .state-interrupted .head { transform: translate(5px, 5px) rotate(18deg); transform-origin: 29px 29px; }
 :is(.state-interrupted, .state-stopped) .eye { animation: none; transform: scaleY(.34); }
 .state-stopped .scene { filter: saturate(.4); }
@@ -38,7 +38,6 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  z-index: 2;
   aspect-ratio: 1;
   will-change: transform;
   --drink: #ffa35d;

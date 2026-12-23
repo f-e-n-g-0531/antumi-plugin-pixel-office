@@ -48,11 +48,11 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     </article>`
   }
 
-  function studios(rows: ConversationRow[]) {
+  function studios<T>(rows: T[], renderSeat: (row: T) => string) {
     const capacity = 12
     const sections = []
     for (let start = 0; start < rows.length; start += capacity) {
-      const seats = rows.slice(start, start + capacity).map(employee).join('')
+      const seats = rows.slice(start, start + capacity).map(renderSeat).join('')
       sections.push(`<section class="studio">${commons}<div class="desks">${seats}</div></section>`)
     }
     return sections.join('')
@@ -61,7 +61,8 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
   const memberHtml = (member: Member): string => {
     const name = escapeHtml(member.name)
     const role = member.leader ? text('队长', 'Lead') : text('成员', 'Member')
-    return `<article class="employee member ${member.leader ? 'leader' : ''} ${appearance(member.id)}" title="${name}">
+    const look = appearance(member.id)
+    return `<article class="employee member ${member.leader ? 'leader' : ''} ${look}" data-look="${look}" data-can-rest title="${name}">
       ${workstation('member')}
       <div class="employee-head">
         <p class="employee-name">${name}</p>
@@ -78,7 +79,7 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
         : text(`${fraction} 人`, `${fraction} members`)
       return `<section class="team-group">
         <h3>${escapeHtml(group.name)}<small>${summary}</small></h3>
-        ${group.members ? `<div class="team-desks">${group.members.map(memberHtml).join('')}</div>` : ''}
+        ${group.members ? studios(group.members, memberHtml) : ''}
       </section>`
     }).join('') || `<div class="empty"><strong>${hasTeams ? text('没有匹配的团队或成员', 'No matching teams or members') : text('暂无可读取团队', 'No readable teams')}</strong></div>`
   }
@@ -98,5 +99,5 @@ export function floorMarkup(text: (zh: string, en: string) => string, time: (at:
     return `<div class="empty"><div><div class="empty-art">${filtered ? '⌕' : '⌂'}</div><strong>${title}</strong><span>${hint}</span></div></div>`
   }
 
-  return { employee, studios, teams, board, empty }
+  return { employee, studios: (rows: ConversationRow[]) => studios(rows, employee), teams, board, empty }
 }

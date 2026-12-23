@@ -1,16 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprites">
   <defs>
     <!-- All parts share a 96 × 60 grid. The keyboard is at y=36, seat at 44 and floor at 55. -->
-    <g id="window">
-      <path fill="var(--trim)" d="M43 4h45v24H43zM41 28h49v2H41z"/>
-      <path fill="var(--sky)" d="M45 6h41v20H45z"/>
-      <path fill="var(--horizon)" d="M45 16h41v10H45z"/>
-      <path fill="var(--cloud)" d="M47 12h3v-2h3V9h5v2h3v1h3v1H47zM70 16h5v-2h4v1h3v2H70z"/>
-      <path fill="#ffdf94" d="M77 8h4v1h1v4h-1v1h-4v-1h-1V9h1z"/>
-      <path fill="var(--skyline)" d="M45 26v-6h4v-3h5v6h10v-5h10v3h3v-2h3v-5h4v5h2v7z"/>
-      <path fill="#ffedbc" d="M50 19h1v2h-1zM81 16h2v1h-2zM78 21h1v2h-1zM48 22h2v1h-2z"/>
-      <path fill="var(--trim)" d="M65 5h2v22h-2z"/>
-    </g>
     <g id="plant">
       <path fill="#32645b" d="M7 46v-6H4v-2H2v-4h3v1h2v2h1v-7h2v8h2v-2h3v4h-2v2h-3v4z"/>
       <path fill="#51ad7a" d="M7 33H6v-5h2v-2h2v2h1v5h-1v2H8v-2zM2 33h3v1h2v4H5v-2H2zM10 38h1v-3h2v-1h2v3h-2v2h-3zM3 40h2v1h2v2H4v-1H3z"/>

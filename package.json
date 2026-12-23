@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.page.json --noEmit",
     "build": "node scripts/build.mjs",
     "check": "npm run typecheck && npm run build",
-    "test:host": "node scripts/verify-pages.mjs && node --experimental-strip-types scripts/verify-roster.mjs && node --experimental-strip-types scripts/verify-conversations.mjs",
+    "test:host": "node scripts/verify-pages.mjs && node --experimental-strip-types scripts/verify-roster.mjs && node --experimental-strip-types scripts/verify-conversations.mjs && node --experimental-strip-types scripts/verify-walk.mjs",
     "test:market": "node scripts/verify-market.mjs"
   },
   "dependencies": {
