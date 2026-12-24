@@ -1,5 +1,5 @@
 #profile {
-  width: min(340px, calc(100% - 32px));
+  width: min(410px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   padding: 0;
   border: 1px solid var(--pixel-line);
@@ -49,4 +49,10 @@
   border-top: 1px solid var(--pixel-line);
 }
 #profileDetails dt { color: var(--pixel-muted); }
+#profileContext { white-space: pre-wrap; text-align: start; }
+#profileElapsed { display: block; color: var(--pixel-muted); font-weight: 400; }
+#favorite { margin-top: 8px; width: 100%; }
+#favorite[aria-pressed=true] { background: var(--pixel-floor); border-color: var(--pixel-purple); }
+#favoriteError { font-size: 12px; margin: 6px 0 0; }
+#favoriteError:empty { display: none; }
 #profileDetails dd { margin: 0; text-align: right; font-weight: 600; }

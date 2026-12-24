@@ -1,10 +1,14 @@
 import { appearance, wardrobe } from './wardrobe.ts'
 
+declare const __PREVIEW__: boolean
+const vending = typeof __PREVIEW__ !== 'undefined' && __PREVIEW__
+  ? '<svg class="snack" viewBox="0 0 54 86"><use href="#vending"/><path class="packet" fill="#fff198" d="M20 55h7v5h-7z"/></svg>' : ''
 export const facilities = `
   <svg class="washroom" viewBox="0 0 72 86"><use href="#washroom"/></svg>
   <svg class="coffee" viewBox="0 0 104 86"><use href="#cafe"/>
     <path class="pour" fill="#d69661" d="M51 34h1v6h-1z"/>
   </svg>
+  ${vending}
   <svg class="panorama" viewBox="0 0 144 86"><use href="#panorama"/></svg>
   <svg class="water" viewBox="0 0 64 86"><use href="#cooler"/>
     <path class="pour" fill="#a7edff" d="M35 42h1v6h-1z"/>
@@ -47,6 +51,13 @@ const books = '<use href="#books"/>'
 const lamp = '<use href="#lamp"/>'
 const cup = '<use href="#cup"/>'
 const accessories = [fern, books, lamp, cup, books, fern, lamp, cup, fern, cup, books, lamp]
+
+// A single small pixel stamp per visible seat. Shapes distinguish states without color.
+function badge(pose: keyof typeof screen) {
+  if (pose === 'member') return ''
+  const glyph = pose === 'stopped' ? 'idle' : pose
+  return `<use class="badge" href="#badge-${glyph}" transform="translate(18 -12) scale(.9)" pointer-events="none"/>`
+}
 
 function deskParts(status: keyof typeof screen, index: number, seed: number) {
   const { torso, head } = wardrobe(seed)
@@ -92,9 +103,10 @@ export function drawDesks(room: HTMLElement, nearby: boolean) {
     if (!nearby) return desk.replaceChildren()
     const { pose, person } = desk.dataset
     if (!pose || !isPose(pose) || person === undefined) return
-    const { look, seed } = appearance(person)
+    const { look, seed } = appearance(person, desk.dataset.outfit)
     desk.innerHTML = `<span class="scene ${look}" aria-hidden="true">
-      <svg viewBox="0 0 96 60" shape-rendering="crispEdges">${deskParts(pose, index, seed)}</svg>
+      <svg viewBox="0 0 96 60" shape-rendering="crispEdges">${deskParts(pose, index, seed)}${badge(pose)}
+        ${desk.dataset.favorite !== undefined ? '<path class="star" fill="#ffe365" stroke="#201b32" d="M43 -10h3v4h5v3h-3v6l-4 -3 -4 3v-6h-3v-3h5z"/>' : ''}</svg>
     </span>`
   })
 }

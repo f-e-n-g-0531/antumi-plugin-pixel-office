@@ -40,8 +40,7 @@ export function bindRoster(
     try {
       persist(value)
     } catch {
-      rosterError.textContent = text('名单超过 32 KiB，仅本次打开有效。', 'Roster exceeds 32 KiB. Available only until this page closes.')
-      persist(null)
+      rosterError.textContent = text('无法保存名单（上限 32 KiB），上次保存的数据未变。', 'Could not save roster (32 KiB limit). Previous saved data retained.')
     }
     setRoster(value)
     onChange()

@@ -2,14 +2,15 @@ import { spawn } from 'node:child_process'
 import { readFile, access } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import pkg from '../package.json' with { type: 'json' }
+import { preview, zipName } from './edition.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const scannerRoot = path.resolve(process.env.ANTUMI_PLUGINS_DIR ?? path.join(root, 'dist', 'antumi-plugins'))
 const scanner = path.join(scannerRoot, 'market', 'scan.mjs')
-const zip = path.join(root, 'dist', pkg.name + '-' + pkg.version + '.zip')
-const reportPath = path.join(root, 'dist', 'market-scan.json')
-const markdownPath = path.join(root, 'dist', 'market-scan.md')
+const zip = path.join(root, 'dist', zipName)
+const reportName = preview ? 'market-scan-preview' : 'market-scan'
+const reportPath = path.join(root, 'dist', reportName + '.json')
+const markdownPath = path.join(root, 'dist', reportName + '.md')
 
 await access(scanner)
 await access(zip)

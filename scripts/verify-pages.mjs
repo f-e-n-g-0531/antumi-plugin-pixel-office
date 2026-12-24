@@ -9,11 +9,16 @@ import lock from '../package-lock.json' with { type: 'json' }
 assert.equal(pkg.license, 'Apache-2.0')
 assert.equal(lock.packages[''].license, pkg.license)
 
-const archivePath = 'dist/' + pkg.name + '-' + pkg.version + '.zip'
+import { directory, pluginId, preview, version, zipName } from './edition.mjs'
+const archivePath = 'dist/' + zipName
 const archive = unzipSync(await readFile(archivePath))
 assert.equal(Object.keys(archive).length, 5, 'unexpected archive contents')
 const manifest = JSON.parse(strFromU8(archive['manifest.json']))
-assert.equal(manifest.id, 'pixel-office.ai')
+assert.equal(manifest.id, pluginId)
+assert.equal(manifest.version, version)
+assert.equal(strFromU8(archive['main.mjs']).includes(pluginId), true)
+assert.equal(strFromU8(archive['page/index.html']).includes('id="vending"'), preview)
+assert.equal(strFromU8(archive['page/page.js']).includes('outfitEditor'), preview)
 assert.deepEqual(manifest.contributes.pages.map((page) => page.id), ['pixel-office'])
 assert.equal(manifest.contributes.pages[0].entry, 'page/index.html')
 for (const file of ['page/index.html', 'page/page.css', 'page/page.js', 'main.mjs']) {
@@ -47,6 +52,7 @@ const parts = new Set(Array.from((pageScript + html).matchAll(/<use\b[^>]*href="
 for (const id of ['chair', 'legs', 'desk', 'hand']) {
   assert.ok(parts.has(id), 'missing workstation part: ' + id)
 }
+for (const state of ['starting', 'running', 'waiting', 'failed', 'interrupted', 'idle']) parts.add('badge-' + state)
 for (const id of parts) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing or duplicate sprite: ' + id)
 }
@@ -60,7 +66,7 @@ const conversation = id => ({
 })
 // Simulate overlap within and between pages, then a host repeating its final page.
 const pages = new Map([[0, ['A', 'A']], [2, ['A', 'B']], [4, ['B']]])
-const child = spawn(process.execPath, ['dist/plugin/main.mjs'], { stdio: ['pipe', 'pipe', 'inherit'] })
+const child = spawn(process.execPath, [`dist/${directory}/main.mjs`], { stdio: ['pipe', 'pipe', 'inherit'] })
 const lines = createInterface({ input: child.stdout })
 const send = (message) => child.stdin.write(JSON.stringify(message) + String.fromCharCode(10))
 const waitFor = (id) => new Promise((resolve, reject) => {

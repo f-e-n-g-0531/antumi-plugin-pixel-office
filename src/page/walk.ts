@@ -3,6 +3,7 @@ import { appearance } from './wardrobe.ts'
 
 const destinations = {
   coffee: { x: 36, y: 72, stay: 5200 },
+  snack: { x: 24, y: 76, stay: 4300 },
   water: { x: 19, y: 72, stay: 4700 },
   sofa: { x: 46, y: 67, stay: 8400 },
   washroom: { x: 33, y: 65, stay: 4200 },
@@ -34,9 +35,12 @@ function route(room: HTMLElement, desk: HTMLElement, destination: Destination, s
   const common = room.querySelector('.commons')?.getBoundingClientRect()
   if (!common) throw new Error('Missing studio scenery')
   // Map the 96 × 60 desk and the 86-unit common area to the same floor.
-  const { unit, chair, left } = chairPosition(desk, origin)
+  const { unit: deskUnit, chair, left } = chairPosition(desk, origin)
+  // On narrow floors, the common area scales down faster than the desks.
+  const unit = Math.min(deskUnit, common.height / 64)
   const bounds = (desk.closest('.island') ?? desk).getBoundingClientRect()
-  const aisle = (left ? bounds.right : bounds.left) - origin.left
+  const edge = (left ? bounds.right : bounds.left) - origin.left
+  const aisle = Math.max(21 * unit, Math.min(origin.width - 21 * unit, edge))
   // On a long team floor, stroll along the aisle above the current row.
   const lane = !station && desk.closest('.open-plan') ? bounds.top - 48 : common.bottom
   const far = lane - origin.top + 8 * unit
@@ -47,7 +51,7 @@ function route(room: HTMLElement, desk: HTMLElement, destination: Destination, s
     const bounds = station.getBoundingClientRect()
     const x = bounds.left - origin.left + stop.x * bounds.height / 86
     const feet = destination === 'sofa' ? 55 * bounds.height / 86 + 11 * unit : stop.y * bounds.height / 86
-    target = { x, y: bounds.top - origin.top + feet }
+    target = { x: destination === 'snack' ? x - 19 * unit : x, y: bounds.top - origin.top + feet }
   } else {
     const x = origin.width * (aisle < origin.width / 2 ? .8 : .2)
     target = { x, y: (near + far) / 2 }
@@ -60,18 +64,21 @@ function route(room: HTMLElement, desk: HTMLElement, destination: Destination, s
   return { steps, unit, target }
 }
 
-export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Destination, activity: string) {
+export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Destination, activity: string, pose: Destination | 'stretch' | 'greet' = destination) {
   const station = destination === 'stroll' ? null : room.querySelector<SVGSVGElement>('.' + destination)
   if (!station && destination !== 'stroll') throw new Error('Missing station: ' + destination)
   const { steps, unit, target: stop } = route(room, desk, destination, station)
   const actor = document.createElement('div')
   actor.setAttribute('aria-hidden', 'true')
   actor.onclick = () => desk.click()
-  const { look, seed } = appearance(desk.dataset.person ?? '')
+  actor.dataset.person = desk.dataset.person
+  if (desk.dataset.favorite !== undefined) actor.dataset.favorite = ''
+  const { look, seed } = appearance(desk.dataset.person ?? '', desk.dataset.outfit)
   actor.className = 'walker walking ' + look
   actor.innerHTML = walker(seed)
   const label = document.createElement('span')
   label.textContent = activity
+  if (stop.y < 57 * unit + 22) label.className = 'below'
   actor.append(label)
   actor.style.width = 56 * unit + 'px'
   room.append(actor)
@@ -110,7 +117,7 @@ export function takeBreak(room: HTMLElement, desk: HTMLElement, destination: Des
       if (target === stop) {
         remaining = destinations[destination].stay
         actor.classList.remove('walking', 'left')
-        actor.dataset.rest = destination
+        actor.dataset.rest = pose
         station?.classList.add('busy')
       }
     }

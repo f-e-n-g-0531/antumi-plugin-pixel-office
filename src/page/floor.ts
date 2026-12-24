@@ -25,7 +25,11 @@ function studio(islands: string[]) {
   return `<section class="studio">${commons}<div class="desks">${islands.join('')}${nook}</div>${islands.length === 3 ? planter + planter : ''}</section>`
 }
 
-export function floorMarkup(text: (zh: string, en: string) => string) {
+export function floorMarkup(text: (zh: string, en: string) => string, outfits?: ReadonlyMap<string, string>) {
+  function outfit(key: string) {
+    const code = outfits?.get(key)
+    return code ? ` data-outfit="${escapeHtml(code)}"` : ''
+  }
   const labels = {
     running: text('工作中', 'Working'),
     waiting: text('等输入', 'Waiting'),
@@ -35,13 +39,14 @@ export function floorMarkup(text: (zh: string, en: string) => string) {
     interrupted: text('中断', 'Interrupted'),
   }
 
-  function employee({ conversation, status, label }: ConversationRow, index = 0) {
+  function employee({ conversation, status, label, favorite }: ConversationRow, index = 0) {
     const title = conversation.title.trim() || text('未命名会话', 'Untitled conversation')
     const staff = conversation.agentLabel.trim() || text('未命名智能体', 'Unnamed agent')
     const available = label === 'idle' ? ' data-can-rest' : ''
     return `<button type="button" class="employee state-${status}"${available}
-      aria-haspopup="dialog" aria-label="${escapeHtml(`${staff} · ${title}`)}"
-      data-person="${escapeHtml(conversation.id)}" data-name="${escapeHtml(staff)}" data-context="${escapeHtml(title)}"
+      aria-haspopup="dialog" aria-label="${escapeHtml(`${staff} · ${title} · ${labels[label]}${favorite ? text(' · 已关注', ' · Starred') : ''}`)}"
+      ${favorite ? 'data-favorite' : ''}${conversation.taskId ? ' data-task' : ''}
+      data-person="${escapeHtml(conversation.id)}"${outfit('c:' + conversation.id)} data-name="${escapeHtml(staff)}" data-context="${escapeHtml(title)}"
       data-status="${labels[label]}" data-updated="${Number(conversation.updatedAt)}"
       data-pose="${status}" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
   }
@@ -66,7 +71,7 @@ export function floorMarkup(text: (zh: string, en: string) => string) {
     const role = member.leader ? text('队长', 'Lead') : text('成员', 'Member')
     const person = JSON.stringify([group.id, member.id])
     return `<button type="button" class="employee member${member.leader ? ' leader' : ''}" data-can-rest
-      aria-haspopup="dialog" aria-label="${name} · ${team}" data-person="${escapeHtml(person)}"
+      aria-haspopup="dialog" aria-label="${name} · ${team}" data-person="${escapeHtml(person)}"${outfit('m:' + person)}
       data-name="${name}" data-context="${team}" data-status="${role}"
       data-pose="member" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
   }
@@ -78,7 +83,7 @@ export function floorMarkup(text: (zh: string, en: string) => string) {
       const count = group.members?.length
       const fraction = count === group.total ? count : `${count} / ${group.total}`
       const summary = count === undefined ? text('未导入名单', 'Roster unavailable')
-        : text(`${fraction} 人`, `${fraction} members`)
+        : text(`${fraction} 人`, `${fraction} ${group.total === 1 ? 'member' : 'members'}`)
       const heading = (detail: string) => `<h3 class="team-${color % 4}">${escapeHtml(group.name)}<small>${detail}</small></h3>`
       if (!group.members) {
         missing.push(`<section class="team-group">${heading(summary)}</section>`)

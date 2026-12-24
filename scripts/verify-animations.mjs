@@ -44,11 +44,11 @@ async function check(scheme, width, locale) {
   const waitForWalk = () => frame.locator('.walker.walking').waitFor({ timeout: 6000 })
   const stopped = async () => {
     assert.equal(await frame.locator('.walker, .away, .busy').count(), 0)
-    assert.equal(await frame.evaluate(() => document.getAnimations().length), 0)
+    assert.deepEqual(await frame.evaluate(() => document.getAnimations().map(a => [a.animationName, a.effect.target?.outerHTML.slice(0, 140)])), [])
   }
   const reopen = async () => {
     await page.waitForFunction(() => window.saved?.animations === false)
-    await frame.evaluate(() => location.reload())
+    await Promise.all([frame.waitForNavigation(), frame.evaluate(() => location.reload())])
     await frame.locator('.employee .scene').first().waitFor()
     assert.equal(await toggle.isChecked(), false)
     await stopped()
@@ -79,7 +79,23 @@ async function check(scheme, width, locale) {
     name: 'roster.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(roster)),
   })
   await page.waitForFunction(() => window.saved?.roster?.kind === 'office-roster')
+  const previous = await page.evaluate(() => window.saved)
+  const members = Array.from({ length: 240 }, (_, i) => ({ id: String(i), name: '李'.repeat(55), leader: i === 0 }))
+  await frame.locator('#rosterFile').setInputFiles({
+    name: 'large.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ kind: 'office-roster', teams: [{ id: 'a', members }] })),
+  })
+  await frame.locator('#rosterError').getByText(/32 KiB/).waitFor()
+  assert.equal(await frame.locator('.member').count(), members.length)
   await frame.locator('#viewMode').selectOption('conversations')
+  await frame.locator('.state-running').press('Enter')
+  await frame.locator('#favorite').click()
+  await frame.locator('#favoriteError').waitFor()
+  await frame.locator('#profileClose').click()
+  await toggle.click()
+  await frame.locator('#animationError').waitFor()
+  assert.deepEqual(await page.evaluate(() => window.saved), previous)
+  await reopen()
   await toggle.click()
   await waitForWalk()
   await page.evaluate(() => { window.conversations[1].state = 'running' })

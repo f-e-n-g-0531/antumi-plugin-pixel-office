@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sprites" width="0" height="0" aria-hidden="true">
+  <defs>
+    <g id="vending">
+      <path opacity=".18" d="M1 69h54v4H1z"/>
+      <path d="M6 10h38v2h3v57h-4v3h-6v-3H14v3H8v-3H4V12h2z"/>
+      <path fill="#bf526e" d="M6 12h39v55H6z"/>
+      <path fill="#f98286" d="M6 12h34v53H6z"/>
+      <path fill="#563653" d="M9 15h28v33H9zM13 52h21v10H13z"/>
+      <path fill="#a6deee" d="M11 17h24v25H11z"/>
+      <path d="M11 28h24v2H11zM11 40h24v2H11zM14 54h19v4H14z"/>
+      <path fill="#ef6556" d="M13 20h5v8h-5zM28 32h5v8h-5z"/>
+      <path fill="#fff198" d="M20 20h6v8h-6zM13 32h5v8h-5zM28 20h5v8h-5z"/>
+      <path fill="#458f8d" d="M20 32h6v8h-6z"/>
+      <path fill="#fff9d4" d="M11 44h18v2H11zM13 22h20v2H13zM13 34h20v2H13z"/>
+      <path fill="var(--lamp,#96f9ae)" d="M31 44h4v2h-4z"/>
+    </g>
+  </defs>
+</svg>

@@ -78,6 +78,7 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text'], anima
 
   function setAnimations(enabled: boolean) {
     animations = enabled
+    if (!enabled) clearEffects()
     sync()
   }
 
@@ -113,5 +114,30 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text'], anima
     })
     previous = sections
   }
-  return { render, setAnimations }
+  // Consume new snapshot effects once, after the viewport observer has mounted the seats.
+  let frame = 0
+  const clearEffects = () => {
+    cancelAnimationFrame(frame)
+    office.querySelectorAll<HTMLElement>('[data-reaction]').forEach(el => delete el.dataset.reaction)
+  }
+  function react(changes: ReadonlyMap<string, string>) {
+    clearEffects()
+    if (document.hidden || !animations) return
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        if (document.hidden || !animations) return
+        office.querySelectorAll<HTMLElement>('.in-view .employee:not(.member)').forEach(seat => {
+          const reaction = changes.get(seat.dataset.person!)
+          if (reaction) seat.dataset.reaction = reaction
+        })
+      })
+    })
+  }
+  const finish = (event: AnimationEvent) => {
+    if (event.animationName === 'react' && event.target instanceof HTMLElement) delete event.target.dataset.reaction
+  }
+  office.addEventListener('animationend', finish)
+  office.addEventListener('animationcancel', finish)
+  document.addEventListener('visibilitychange', clearEffects)
+  return { render, react, setAnimations }
 }

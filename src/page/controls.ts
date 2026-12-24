@@ -53,13 +53,49 @@ export function bindControls(
   statusFilter.options[1].textContent = text('工作中', 'Working')
   statusFilter.options[2].textContent = text('等待处理', 'Waiting')
   statusFilter.options[3].textContent = text('空闲', 'Idle')
+  const filters = { attention: text('需要关注', 'Needs attention'), failed: text('失败', 'Failed'),
+    interrupted: text('已中断', 'Interrupted'), favorites: text('已关注', 'Starred') }
+  for (const [key, label] of Object.entries(filters)) {
+    statusFilter.add(new Option(label, key))
+    if (key !== 'favorites') byId(key + 'Label').textContent = label
+  }
+  const summary = byId('summary')
+  for (const [name, action] of Object.entries({ active: 'active', waiting: 'waiting', staff: 'all', team: 'teams' })) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'shortcut'
+    button.dataset.filter = action
+    button.setAttribute('aria-labelledby', `${name}Label ${name}Count`)
+    byId(name + 'Count').closest('.summary-card')!.append(button)
+  }
+  function markFilter() {
+    summary.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => {
+      if (button.dataset.filter !== 'teams') button.setAttribute('aria-pressed', String(button.dataset.filter === statusFilter.value))
+    })
+  }
+  summary.addEventListener('click', event => {
+    if (mode() === 'teams' || !(event.target instanceof Element)) return
+    const value = event.target.closest<HTMLButtonElement>('button')?.dataset.filter
+    if (!value) return
+    if (value === 'teams') {
+      viewMode.value = 'teams'
+      setView()
+      viewMode.focus()
+    } else {
+      statusFilter.value = value
+      markFilter()
+    }
+    onChange()
+  })
+  markFilter()
   viewMode.options[0].textContent = text('会话', 'Conversations')
   viewMode.options[1].textContent = text('团队', 'Teams')
 
   function setView() {
     searchInput.value = searches[mode()]
     const showTeams = mode() === 'teams'
-    for (const id of ['live', 'statusControl', 'legend']) byId(id).hidden = showTeams
+    for (const id of ['live', 'statusControl', 'legend', 'attention']) byId(id).hidden = showTeams
+    summary.querySelectorAll<HTMLButtonElement>('.shortcut').forEach(button => { button.hidden = showTeams })
     for (const id of ['teamControl', 'rosterBar', 'leadCard']) byId(id).hidden = !showTeams
     byId('office').classList.toggle('team-floor', showTeams)
     byId('activeLabel').textContent = showTeams ? text('工作中成员', 'Working members') : text('正在工作', 'Working now')
@@ -84,6 +120,7 @@ export function bindControls(
     setView()
     onChange()
   })
+  statusFilter.addEventListener('change', markFilter)
   statusFilter.addEventListener('change', onChange)
   teamFilter.addEventListener('change', onChange)
   searchInput.addEventListener('input', () => {
@@ -93,6 +130,14 @@ export function bindControls(
 
   return {
     refreshButton, mode, setTeams,
+    restoreFloor() {
+      if (!searchInput.value && (mode() === 'teams' ? !teamFilter.value : statusFilter.value === 'all')) return
+      searchInput.value = searches[mode()] = ''
+      if (mode() === 'teams') teamFilter.value = ''
+      else statusFilter.value = 'all'
+      markFilter()
+      onChange()
+    },
     query: () => searchInput.value.trim().toLocaleLowerCase(),
     status: () => statusFilter.value,
     team: () => teamFilter.value,

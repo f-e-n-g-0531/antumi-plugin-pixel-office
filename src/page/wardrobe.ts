@@ -5,8 +5,13 @@ const clothes = ['', 'vest', 'stripes', 'scarf', 'overalls', 'varsity', 'tie', '
 const glasses = ['', '', '', '', 'round', 'frames', 'shades']
 const ears = ['', '', 'headphones', 'earbud', 'earring']
 
+declare const __PREVIEW__: boolean
+export function isOutfit(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-5-][0-9-][0-6-][0-3-][0-9-]{2}$/.test(value)
+}
+
 // Split the identity into independent palette and clothing choices.
-export function appearance(id: string) {
+export function appearance(id: string, outfit?: string) {
   let hash = 2166136261
   for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
   const seed = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b) >>> 0
@@ -15,6 +20,27 @@ export function appearance(id: string) {
     'look-' + palette % 10, 'hair-' + ((palette >>> 5) % 10), 'skin-' + ((palette >>> 10) % 5),
     'accent-' + ((palette >>> 14) % 8), 'denim-' + ((palette >>> 19) % 5), 'kicks-' + ((palette >>> 24) % 6),
   ].join(' ')
+  if (typeof __PREVIEW__ !== 'undefined' && __PREVIEW__ && isOutfit(outfit)) {
+    // A dash preserves the original component, including accessories not in the editor.
+    const [cut, shirt, hat, face, color, hair] = outfit
+    let custom = seed
+    let place = 1
+    function replace(index: string, size: number, presets?: number[]) {
+      if (index !== '-') {
+        const next = presets ? presets[Number(index)] : Number(index)
+        custom += (next - Math.floor(seed / place) % size) * place
+      }
+      place *= size
+    }
+    replace(hat, headwear.length, [0, 6, 7, 8, 9, 10, 12])
+    replace(cut, cuts.length)
+    replace(shirt, clothes.length)
+    replace(face, glasses.length, [0, 4, 5, 6])
+    let colors = look
+    if (color !== '-') colors = colors.replace(/look-\d/, `look-${color}`)
+    if (hair !== '-') colors = colors.replace(/hair-\d/, `hair-${hair}`)
+    return { seed: custom, look: colors }
+  }
   return { seed, look }
 }
 

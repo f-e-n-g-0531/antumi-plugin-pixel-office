@@ -2,14 +2,16 @@ import { orderDesks, takeBreak, type Destination } from './walk.ts'
 
 export function animateStudio(room: HTMLElement, text: (zh: string, en: string) => string) {
   const labels = {
-    coffee: text('倒咖啡', 'Coffee'), water: text('喝水', 'Water'),
+    coffee: text('倒咖啡', 'Coffee'), water: text('喝水', 'Water'), snack: text('买零食', 'Snack break'),
     sofa: text('发呆', 'Lounging'), washroom: text('洗手间', 'Restroom'), stroll: text('散步', 'Strolling'),
   }
   let desks: HTMLElement[] = []
   const commons = room.querySelector('.open-plan') && room.querySelector('.commons')
   const activities: Destination[] = ['coffee', 'sofa', 'water', 'washroom', 'stroll']
+  const expanded = room.querySelector('.snack') !== null
+  if (expanded) activities.push('snack')
   const active = new Set<ReturnType<typeof takeBreak>>()
-  const limit = room.clientWidth < 480 ? 2 : activities.length
+  const limit = room.clientWidth < 480 ? 2 : 5
   let next = 850 + Math.random() * 900
   let frame = 0
   let last = performance.now()
@@ -33,9 +35,13 @@ export function animateStudio(room: HTMLElement, text: (zh: string, en: string) 
     while (trips.some(trip => trip.destination === activities[choice % activities.length])) choice++
     const local = commons && commons.getBoundingClientRect().bottom < 0
     const destination = local ? 'stroll' : activities[choice++ % activities.length]
+    const pose = destination !== 'stroll' ? destination : Math.random() < .5 ? 'stretch'
+      : expanded && Math.random() < .5 ? 'greet' : 'stroll'
+    const label = pose === 'stretch' ? text('伸懒腰', 'Stretch')
+      : pose === 'greet' ? text('打招呼', 'Waving') : labels[pose]
     while (trips.some(trip => trip.desk === desks[seat % desks.length])) seat++
     const desk = desks[seat++ % desks.length]
-    active.add(takeBreak(room, desk, destination, labels[destination]))
+    active.add(takeBreak(room, desk, destination, label, pose))
     next = 1700 + Math.random() * 1500
   }
 

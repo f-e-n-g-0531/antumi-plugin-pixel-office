@@ -1,5 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="sprites">
   <defs>
+    <g id="bubble">
+      <path fill="var(--sprite-ink)" d="M2 0h12v2h2v12h-2v1h-4v2H8v1H6v-3H2v-1H0V2h2z"/>
+      <path fill="var(--badge,#d8efff)" d="M2 2h12v11H8v2H7v-2H2z"/>
+    </g>
+    <g id="badge-starting"><use href="#bubble"/><path fill-rule="evenodd" d="M4 3h8v2h-1v2H9v2h2v2h1v2H4v-2h1V9h2V7H5V5H4zM7 5v1h2V5zM7 10v1h2v-1z"/></g>
+    <g id="badge-waiting"><use href="#bubble"/><path d="M5 3h6v1h1v4h-2v1H9v1H7V7h2V5H7v1H4V4h1zM7 11h2v2H7z"/></g>
+    <g id="badge-failed"><use href="#bubble"/><path d="M6 3h4v4H9v2H7V7H6zM6 10h4v3H6z"/></g>
+    <g id="badge-interrupted"><use href="#bubble"/><path d="M4 4h3v8H4zM9 4h3v8H9z"/></g>
+    <g id="badge-running"><use href="#bubble"/><path d="M4 4h2v2h2v2H6v2H4V8h1V6H4zM8 10h5v2H8z"/></g>
+    <g id="badge-idle"><use href="#bubble"/><path d="M5 5h6v2H9v2H7v1h4v2H5V9h2V7H5z"/></g>
     <g id="legs">
       <path d="M24 39h17v1h2v10h2v1h1v3h-7v-1h-2v-9H24z"/>
       <path fill="#41415e" d="M36 40h5v1h1v9h-4v-7h-2z"/>

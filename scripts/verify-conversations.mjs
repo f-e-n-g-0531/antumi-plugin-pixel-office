@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { conversationList, sameConversations } from '../src/page/conversations.ts'
+import { conversationList, sameConversations, transitions } from '../src/page/conversations.ts'
+import { readSettings, savedOffice } from '../src/page/page-state.ts'
 import { floorMarkup } from '../src/page/floor.ts'
 import { officeLocale } from '../src/page/locale.ts'
 
@@ -24,6 +25,26 @@ assert.equal(list.matching('idle', 'task 4').length, 0)
 assert.deepEqual(list.matching('idle', '').map(row => row.status), ['idle', 'stopped'])
 assert.equal(list.matching('idle', 'task 0')[0].label, 'idle')
 assert.equal(list.total, 8)
+assert.equal(list.attention, 3)
+assert.equal(list.interrupted, 1)
+assert.equal(list.failed, 1)
+assert.deepEqual(list.matching('attention', '').map(row => row.status), ['waiting', 'failed', 'interrupted'])
+assert.equal(list.matching('failed', 'task 3').length, 1)
+const stars = new Set(['1', '4', 'not-visible'])
+assert.equal(conversationList(conversations, stars).matching('favorites', 'task 4').length, 1)
+const old = { ...conversations[7], lastTurn: 'completed' }
+const done = { ...old, state: 'idle', updatedAt: 9 }
+assert.equal(transitions([old], [done]).get('7'), 'complete')
+assert.equal(transitions([old], [{ ...done, lastTurn: 'failed' }]).get('7'), 'change')
+assert.equal(transitions([done], [done]).size, 0)
+assert.equal(transitions([], [done]).size, 0)
+assert.equal(sameConversations([old], [{ ...old, taskId: 'new' }]), false)
+assert.equal(officeLocale('en').elapsed(60000, 240000), '3 minutes ago')
+const stored = { kind: 'office-seats', teams: [['a', [['x', '李']]]] }
+assert.equal(readSettings(stored).roster, stored)
+assert.equal(readSettings({ animations: false, roster: stored }).animations, false)
+assert.deepEqual(readSettings(savedOffice(null, false, stars)), { animations: false, favorites: stars, roster: null })
+assert.throws(() => savedOffice(null, true, new Set(['李'.repeat(11000)])), RangeError)
 assert.equal(sameConversations(conversations, structuredClone(conversations)), true)
 for (const change of [{ title: 'Renamed' }, { state: 'idle' }, { lastTurn: 'failed' }, { updatedAt: 2 }, { agentLabel: 'B' }]) {
   const next = structuredClone(conversations)

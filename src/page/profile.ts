@@ -3,7 +3,12 @@ import type { OfficeLocale } from './locale'
 import { portrait } from './sprites.ts'
 import { appearance } from './wardrobe.ts'
 
-export function bindProfile(office: HTMLElement, { text, updatedAt }: OfficeLocale) {
+export function bindProfile(office: HTMLElement, { text, updatedAt, elapsed }: OfficeLocale, toggle: (id: string) => void, customize?: (seat: HTMLButtonElement) => void) {
+  const favorite = control('favorite', HTMLButtonElement)
+  byId('profileKindLabel').textContent = text('类型', 'Type')
+  favorite.addEventListener('click', () => {
+    if (selected?.dataset.person && !selected.classList.contains('member')) toggle(selected.dataset.person)
+  })
   const dialog = control('profile', HTMLDialogElement)
   const close = byId('profileClose')
   const avatar = byId('profilePortrait')
@@ -14,7 +19,8 @@ export function bindProfile(office: HTMLElement, { text, updatedAt }: OfficeLoca
   function show(button: HTMLButtonElement) {
     selected = button
     const { person, name, context, status, updated } = button.dataset
-    const { look, seed } = appearance(person ?? '')
+    customize?.(button)
+    const { look, seed } = appearance(person ?? '', button.dataset.outfit)
     const member = button.classList.contains('member')
     avatar.className = look
     avatar.innerHTML = portrait(seed)
@@ -23,8 +29,13 @@ export function bindProfile(office: HTMLElement, { text, updatedAt }: OfficeLoca
     byId('profileStatus').textContent = status ?? ''
     byId('profileContextLabel').textContent = member ? text('所属团队', 'Team') : text('会话', 'Conversation')
     byId('profileContext').textContent = context ?? ''
-    byId('profileTimeRow').hidden = member
+    byId('profileTimeRow').hidden = byId('profileKindRow').hidden = favorite.hidden = member
+    byId('profileKind').textContent = button.hasAttribute('data-task') ? text('关联任务', 'Task-linked') : text('普通会话', 'Regular')
+    const starred = button.hasAttribute('data-favorite')
+    favorite.textContent = starred ? text('★ 取消关注', '★ Unstar') : text('☆ 关注', '☆ Star')
+    favorite.setAttribute('aria-pressed', String(starred))
     byId('profileTime').textContent = member ? '' : updatedAt(Number(updated))
+    byId('profileElapsed').textContent = member ? '' : elapsed(Number(updated))
     if (!dialog.open) dialog.showModal()
   }
 
@@ -38,7 +49,8 @@ export function bindProfile(office: HTMLElement, { text, updatedAt }: OfficeLoca
     if (event.target === dialog) dialog.close()
   })
   dialog.addEventListener('close', () => {
-    selected?.focus({ preventScroll: true })
+    if (selected?.isConnected) selected.focus({ preventScroll: true })
+    else byId('statusFilter').focus({ preventScroll: true })
     selected = undefined
   })
 

@@ -12,5 +12,14 @@ export function officeLocale(language: string) {
     return date.toDateString() === today.toDateString() ? time.format(date) : dateTime.format(date)
   }
 
-  return { locale, text, time: time.format, updatedAt }
+  const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  function elapsed(at: number, now = Date.now()) {
+    if (!at || !Number.isFinite(at) || at > now) return ''
+    const minutes = Math.floor((now - at) / 60000)
+    if (!minutes) return text('刚刚', 'Just now')
+    if (minutes < 60) return relative.format(-minutes, 'minute')
+    if (minutes < 1440) return relative.format(-Math.floor(minutes / 60), 'hour')
+    return relative.format(-Math.floor(minutes / 1440), 'day')
+  }
+  return { locale, text, time: time.format, updatedAt, elapsed }
 }

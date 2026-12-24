@@ -52,6 +52,11 @@
         <span class="summary-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 14 14" shape-rendering="crispEdges"><path fill="currentColor" d="M1 3h2v2h2V3h1V1h2v2h1v2h2V3h2v4h-1v3H2V7H1zM2 11h10v2H2z"/></svg></span>
         <span><strong id="leadCount">—</strong><small id="leadLabel">Leads</small></span>
       </div>
+      <div class="attention" id="attention">
+        <button type="button" data-filter="attention"><span id="attentionLabel"></span> <b id="attentionCount">—</b></button>
+        <button type="button" data-filter="failed"><span id="failedLabel"></span> <b id="failedCount">—</b></button>
+        <button type="button" data-filter="interrupted"><span id="interruptedLabel"></span> <b id="interruptedCount">—</b></button>
+      </div>
       <div class="last-sync" id="lastSync">Connecting…</div>
     </section>
 
@@ -84,6 +89,8 @@
             <span class="sr-only" id="searchLabel">Search staff or conversations</span>
             <input id="searchInput" type="search" autocomplete="off" placeholder="Search staff or conversations" />
           </label>
+          <button type="button" class="refresh" id="locate" disabled></button>
+          <span id="matchCount" role="status"></span>
           <span class="clock" id="clock"></span>
         </div>
       </div>
@@ -113,9 +120,17 @@
       <dl id="profileDetails">
         <div><dt id="profileStatusLabel"></dt><dd id="profileStatus"></dd></div>
         <div><dt id="profileContextLabel"></dt><dd id="profileContext"></dd></div>
-        <div id="profileTimeRow"><dt id="profileTimeLabel"></dt><dd id="profileTime"></dd></div>
+        <div id="profileKindRow"><dt id="profileKindLabel"></dt><dd id="profileKind"></dd></div>
+        <div id="profileTimeRow"><dt id="profileTimeLabel"></dt><dd><span id="profileTime"></span><small id="profileElapsed"></small></dd></div>
       </dl>
+      <button class="refresh" id="favorite" type="button"></button>
+      <p id="favoriteError" role="alert"></p>
     </div>
+  </dialog>
+  <dialog id="finder" aria-labelledby="finderTitle">
+    <h2 id="finderTitle"></h2>
+    <div id="matches"></div>
+    <form method="dialog"><button class="refresh" id="finderClose"></button></form>
   </dialog>
 </body>
 </html>
