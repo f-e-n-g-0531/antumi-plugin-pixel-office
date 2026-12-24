@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+
+// Like measure-office, this optional check runs the packaged page inside a sandbox.
+const { chromium } = createRequire(import.meta.url)('playwright-core')
+const browser = await chromium.launch()
+const roster = { kind: 'office-roster', teams: [{ id: 'a', members: [{ id: '1', name: 'Alex', leader: true }] }] }
+
+async function check(scheme, width, locale) {
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: scheme })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => {
+    const file = new URL(route.request().url()).pathname.slice(1)
+    if (!file) return route.fulfill({ contentType: 'text/html', body: `
+      <style>*{margin:0;border:0}iframe{width:100vw;height:100vh}</style>
+      <iframe sandbox="allow-scripts" src="index.html#demo"></iframe>` })
+    if (!['index.html', 'page.css', 'page.js'].includes(file)) return route.abort()
+    return route.fulfill({ path: 'dist/plugin/page/' + file })
+  })
+  await page.addInitScript(({ roster, scheme, locale }) => {
+    if (parent !== window) return
+    window.saved = roster
+    window.conversations = ['running', 'idle'].map((state, i) => ({
+      id: String(i), title: state, agentLabel: 'Agent ' + i, state, lastTurn: null, updatedAt: Date.now(),
+    }))
+    window.send = (kind, fields) => document.querySelector('iframe').contentWindow.postMessage({
+      antumiPluginPage: 'demo', kind, ...fields,
+    }, '*')
+    addEventListener('message', ({ data }) => {
+      if (data.kind === 'ready') window.send('init', { state: window.saved, locale, theme: {
+        scheme, variables: scheme === 'dark' ? { '--text': '#eee', '--surface': '#252432', '--bg': '#16151d' } : {},
+      } })
+      if (data.kind === 'state') window.saved = data.value
+      if (data.kind === 'subscribe') window.send('subscribed', { granted: data.events, refused: [] })
+      if (data.kind === 'call') window.send('response', { id: data.id, result: {
+        conversations: window.conversations, total: 2, teams: [{ id: 'a', name: 'Studio' }], generatedAt: Date.now(),
+      } })
+    })
+  }, { roster, scheme, locale })
+  await page.goto('https://office.invalid/')
+  const frame = page.frames()[1]
+  const toggle = frame.getByRole('switch', { name: locale === 'en' ? 'Animations' : '动画' })
+  const waitForWalk = () => frame.locator('.walker.walking').waitFor({ timeout: 6000 })
+  const stopped = async () => {
+    assert.equal(await frame.locator('.walker, .away, .busy').count(), 0)
+    assert.equal(await frame.evaluate(() => document.getAnimations().length), 0)
+  }
+  const reopen = async () => {
+    await page.waitForFunction(() => window.saved?.animations === false)
+    await frame.evaluate(() => location.reload())
+    await frame.locator('.employee .scene').first().waitFor()
+    assert.equal(await toggle.isChecked(), false)
+    await stopped()
+  }
+  await frame.locator('.studio.in-view').waitFor()
+  assert.equal(await toggle.isChecked(), true)
+  assert.equal(await frame.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true)
+  assert.equal(await frame.locator('.near-arm').first().evaluate(el => getComputedStyle(el).animationName), 'tap')
+  await waitForWalk()
+  await toggle.press('Space')
+  await stopped()
+  await reopen()
+  await frame.locator('#viewMode').selectOption('teams')
+  await frame.locator('.member .scene').waitFor()
+  await stopped()
+  await toggle.click()
+  await waitForWalk()
+  await page.evaluate(() => window.send('visibility', { visible: false }))
+  await frame.waitForFunction(() => document.hidden)
+  assert.equal(await frame.locator('.walker, .away, .in-view').count(), 0)
+  await page.evaluate(() => window.send('visibility', { visible: true }))
+  await waitForWalk()
+  await toggle.click()
+  await stopped()
+  await frame.locator('#clearRoster').click()
+  await page.waitForFunction(() => window.saved?.roster === null)
+  await frame.locator('#rosterFile').setInputFiles({
+    name: 'roster.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(roster)),
+  })
+  await page.waitForFunction(() => window.saved?.roster?.kind === 'office-roster')
+  await frame.locator('#viewMode').selectOption('conversations')
+  await toggle.click()
+  await waitForWalk()
+  await page.evaluate(() => { window.conversations[1].state = 'running' })
+  await frame.locator('#refresh').click()
+  await frame.waitForFunction(() => document.querySelectorAll('.state-running').length === 2)
+  assert.equal(await frame.locator('.walker, .away').count(), 0)
+  assert.deepEqual(await page.evaluate(() => window.saved), roster)
+  assert.equal(await frame.evaluate(() => document.documentElement.scrollWidth), width)
+  assert.deepEqual(errors, [])
+  console.log(`Animation switch OK: ${scheme}, ${width}px, ${locale}`)
+  await page.close()
+}
+
+try {
+  await check('light', 1000, 'zh-CN')
+  await check('dark', 390, 'en')
+} finally {
+  await browser.close()
+}

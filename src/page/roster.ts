@@ -42,8 +42,8 @@ export function readRoster(input: unknown, visible?: Team[]): Roster {
 }
 
 // Large rosters can outgrow the host's 32 KiB page state. readRoster puts the lead first.
-export function rosterState(roster: Roster | null) {
-  if (!roster || new TextEncoder().encode(JSON.stringify(roster)).length <= 32 * 1024) return roster
+export function rosterState(roster: Roster | null, limit = 32 * 1024) {
+  if (!roster || new TextEncoder().encode(JSON.stringify(roster)).length <= limit) return roster
   return {
     kind: 'office-seats',
     teams: roster.teams.map(({ id, members }) => [id, members.map(member => [member.id, member.name])]),

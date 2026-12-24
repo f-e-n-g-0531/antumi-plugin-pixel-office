@@ -28,11 +28,14 @@ assert.doesNotMatch(html.replace(localScript, ''), /<(?:script|base)\b|\son[a-z]
 assert.doesNotMatch(html, /id="teamBoard"/, 'conversation view must not include a team list')
 for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount',
   'leadCard', 'leadCount', 'leadLabel', 'viewMode', 'teamFilter', 'rosterFile', 'importRoster', 'clearRoster', 'statusFilter', 'searchInput',
-  'profile', 'profileName', 'profileClose', 'profileContext', 'profileStatus', 'profileTime']) {
+  'animations', 'animationLabel', 'profile', 'profileName', 'profileClose', 'profileContext', 'profileStatus', 'profileTime']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 const pageScript = strFromU8(archive['page/page.js'])
 const css = strFromU8(archive['page/page.css'])
+assert.match(html, /<input type="checkbox" role="switch" id="animations" checked/)
+assert.match(css, /\.animations-off/)
+assert.doesNotMatch(css + pageScript, /prefers-reduced-motion/)
 assert.doesNotMatch(css, /@import\b/, 'CSS dependencies must be bundled')
 for (const selector of ['.office-header', '.studio', '.island', '.walker']) {
   assert.ok(css.includes(selector), 'missing packaged style: ' + selector)

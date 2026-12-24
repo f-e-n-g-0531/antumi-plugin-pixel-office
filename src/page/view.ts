@@ -4,18 +4,34 @@ import { bindControls, byId } from './controls.ts'
 import { floorMarkup } from './floor.ts'
 import { officeLocale } from './locale.ts'
 import { bindRooms } from './rooms.ts'
-import { teamGroups, teamSummary } from './roster.ts'
+import { rosterState, teamGroups, teamSummary, type Roster } from './roster.ts'
 import { bindRoster } from './roster-controls.ts'
 import { bindProfile } from './profile.ts'
 
-export function officeView(language: string, savedRoster: unknown, persist: (value: unknown) => void) {
+export function officeView(language: string, savedState: unknown, persist: (value: unknown) => void) {
   const locale = officeLocale(language)
   const { text, time } = locale
   const floor = floorMarkup(text)
   const office = byId('office')
   const refreshProfile = bindProfile(office, locale)
-  const renderRooms = bindRooms(office, text)
-  const controls = bindControls(locale, render)
+  const disabled = !!savedState && typeof savedState === 'object' && 'animations' in savedState
+    && savedState.animations === false && 'roster' in savedState
+  let animations = !disabled
+  const savedRoster = disabled ? savedState.roster : savedState
+  const rooms = bindRooms(office, text, animations)
+  const animationError = byId('animationError')
+  document.body.classList.toggle('animations-off', !animations)
+  const controls = bindControls(locale, render, animations, enabled => {
+    animations = enabled
+    document.body.classList.toggle('animations-off', !enabled)
+    rooms.setAnimations(enabled)
+    try {
+      saveState(roster.current())
+    } catch {
+      // Keep the saved roster if the combined state cannot fit.
+      animationError.textContent = text('动画设置仅本次打开有效。', 'Animation setting applies only until this page closes.')
+    }
+  })
   const notice = byId('notice')
   const activeCount = byId('activeCount')
   const waitingCount = byId('waitingCount')
@@ -26,7 +42,14 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
   const clock = byId('clock')
   let snapshot: OfficeState | undefined
   let conversations: ReturnType<typeof conversationList> | undefined
-  const roster = bindRoster(text, savedRoster, persist, () => {
+  function saveState(value: Roster | null) {
+    // Old page states store the roster directly. Reserve space only for an explicit opt-out.
+    const overhead = animations ? 0 : JSON.stringify({ animations: false, roster: null }).length - 4
+    const data = rosterState(value, 32 * 1024 - overhead)
+    persist(animations ? data : { animations: false, roster: data })
+    animationError.textContent = ''
+  }
+  const roster = bindRoster(text, savedRoster, saveState, () => {
     if (controls.mode() === 'teams') render()
   })
 
@@ -44,7 +67,7 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
       staffCount.textContent = String(counts.seats ?? '—')
       teamCount.textContent = String(counts.teams)
       office.setAttribute('aria-label', text(`${counts.teams} 个团队`, `${counts.teams} teams`))
-      renderRooms(floor.teams(groups, teams.length > 0))
+      rooms.render(floor.teams(groups, teams.length > 0))
     } else {
       conversations ??= conversationList(snapshot.conversations)
       const rows = conversations.matching(controls.status(), query)
@@ -53,7 +76,7 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
       staffCount.textContent = String(conversations.total)
       teamCount.textContent = String(teams.length)
       office.setAttribute('aria-label', text(`${rows.length} 位员工`, `${rows.length} staff members`))
-      renderRooms(rows.length ? floor.studios(rows) : [floor.empty(controls.status() !== 'all' || !!query)])
+      rooms.render(rows.length ? floor.studios(rows) : [floor.empty(controls.status() !== 'all' || !!query)])
     }
     refreshProfile()
   }

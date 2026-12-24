@@ -151,6 +151,42 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 .office-header h2 { margin: 5px 0 0; font-size: 17px; }
 .clock { color: var(--pixel-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
 .office-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.animation-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.animation-control input {
+  appearance: none;
+  width: 32px;
+  height: 18px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--pixel-muted);
+  cursor: inherit;
+}
+.animation-control input::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface, #fff);
+}
+.animation-control input:checked { background: var(--pixel-purple); }
+.animation-control input:checked::before { margin-left: auto; }
+.animation-control input:focus-visible { outline: 2px solid var(--pixel-purple); outline-offset: 2px; }
+#animationError:empty { display: none; }
+#animationError { font-size: 12px; }
+@media (forced-colors: active) {
+  .animation-control input { appearance: auto; width: 18px; }
+  .animation-control input::before { display: none; }
+}
 .filter-control, .search-control { display: inline-flex; align-items: center; gap: 6px; color: var(--pixel-muted); font-size: 11px; }
 .filter-control select, .search-control input {
   min-height: 30px;
@@ -235,6 +271,4 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
   .search-control { order: 1; flex-basis: 100%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+.animations-off * { animation: none !important; }

@@ -10,8 +10,7 @@ function areas(section: Element) {
   return plan ? Array.from(plan.querySelectorAll<HTMLElement>('.island')) : [room]
 }
 
-export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+export function bindRooms(office: HTMLElement, text: OfficeLocale['text'], animations: boolean) {
   const running = new Map<HTMLElement, ReturnType<typeof animateStudio>>()
   const visible = new Map<HTMLElement, Set<HTMLElement>>()
   let previous: string[] = []
@@ -24,7 +23,7 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
 
   function syncRoom(room: HTMLElement) {
     const parts = visible.get(room)
-    if (!parts?.size || document.hidden || motion.matches) {
+    if (!parts?.size || document.hidden || !animations) {
       stop(room)
       if (!parts?.size) visible.delete(room)
       return
@@ -76,7 +75,11 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
     sync()
   }).observe(office)
   document.addEventListener('visibilitychange', sync)
-  motion.addEventListener('change', sync)
+
+  function setAnimations(enabled: boolean) {
+    animations = enabled
+    sync()
+  }
 
   function detach(section: Element) {
     for (const area of areas(section)) {
@@ -91,7 +94,7 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
   }
 
   // Each string describes one top-level section. Keep live DOM out of comparisons.
-  return (sections: string[]) => {
+  function render(sections: string[]) {
     const current = Array.from(office.children)
     for (let i = 0; i < current.length; i++) {
       if (previous[i] === sections[i]) continue
@@ -110,4 +113,5 @@ export function bindRooms(office: HTMLElement, text: OfficeLocale['text']) {
     })
     previous = sections
   }
+  return { render, setAnimations }
 }

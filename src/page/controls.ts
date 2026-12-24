@@ -13,7 +13,15 @@ export function control<T extends HTMLElement>(id: string, type: new () => T) {
   return element
 }
 
-export function bindControls({ locale, text }: OfficeLocale, onChange: () => void) {
+export function bindControls(
+  { locale, text }: OfficeLocale,
+  onChange: () => void,
+  animations: boolean,
+  onAnimations: (enabled: boolean) => void,
+) {
+  const toggle = control('animations', HTMLInputElement)
+  toggle.checked = animations
+  toggle.addEventListener('change', () => onAnimations(toggle.checked))
   const refreshButton = control('refresh', HTMLButtonElement)
   const statusFilter = control('statusFilter', HTMLSelectElement)
   const searchInput = control('searchInput', HTMLInputElement)
@@ -26,6 +34,7 @@ export function bindControls({ locale, text }: OfficeLocale, onChange: () => voi
     title: text('AI 办公室', 'AI Office'),
     liveText: text('实时同步', 'Live sync'),
     viewLabel: text('视图', 'View'),
+    animationLabel: text('动画', 'Animations'),
     teamFilterLabel: text('选择团队', 'Select team'),
     teamLabel: text('团队', 'Teams'),
     leadLabel: text('队长', 'Leads'),
