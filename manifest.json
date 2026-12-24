@@ -1,6 +1,6 @@
 {
   "id": "pixel-office.ai",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "name": "AI 办公室",
   "description": "在办公室里实时查看会话状态，或按团队查看导入的成员名单。",
   "translations": {

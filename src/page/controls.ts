@@ -28,6 +28,7 @@ export function bindControls({ locale, text }: OfficeLocale, onChange: () => voi
     viewLabel: text('视图', 'View'),
     teamFilterLabel: text('选择团队', 'Select team'),
     teamLabel: text('团队', 'Teams'),
+    leadLabel: text('队长', 'Leads'),
     legendRunning: text('工作中', 'Working'),
     legendWaiting: text('等待处理', 'Waiting'),
     legendIdle: text('空闲', 'Idle'),
@@ -39,7 +40,6 @@ export function bindControls({ locale, text }: OfficeLocale, onChange: () => voi
   document.documentElement.lang = locale
   document.title = values.title
   byId('summary').setAttribute('aria-label', text('办公室概览', 'Office overview'))
-  byId('teamBoard').setAttribute('aria-label', text('团队列表', 'Team list'))
   statusFilter.options[0].textContent = text('全部', 'All')
   statusFilter.options[1].textContent = text('工作中', 'Working')
   statusFilter.options[2].textContent = text('等待处理', 'Waiting')
@@ -50,10 +50,10 @@ export function bindControls({ locale, text }: OfficeLocale, onChange: () => voi
   function setView() {
     searchInput.value = searches[mode()]
     const showTeams = mode() === 'teams'
-    for (const id of ['live', 'teamBoard', 'statusControl', 'legend']) byId(id).hidden = showTeams
-    for (const id of ['teamControl', 'rosterBar']) byId(id).hidden = !showTeams
+    for (const id of ['live', 'statusControl', 'legend']) byId(id).hidden = showTeams
+    for (const id of ['teamControl', 'rosterBar', 'leadCard']) byId(id).hidden = !showTeams
     byId('office').classList.toggle('team-floor', showTeams)
-    byId('activeLabel').textContent = showTeams ? text('队长', 'Leads') : text('正在工作', 'Working now')
+    byId('activeLabel').textContent = showTeams ? text('工作中成员', 'Working members') : text('正在工作', 'Working now')
     byId('waitingLabel').textContent = showTeams ? text('待导入团队', 'Missing rosters') : text('等待输入', 'Waiting for input')
     byId('staffLabel').textContent = showTeams ? text('成员席位', 'Member seats') : text('办公室员工', 'Office staff')
     byId('floorLabel').textContent = showTeams ? text('第 02 层 · 团队区', 'FLOOR 02 · TEAMS') : text('第 01 层 · 协作区', 'FLOOR 01 · COLLAB ZONE')

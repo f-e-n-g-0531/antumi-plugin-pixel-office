@@ -126,45 +126,6 @@ h1 { margin-bottom: 0; font-size: 21px; letter-spacing: -0.02em; }
 .summary-card small { display: block; margin-top: 3px; color: var(--pixel-muted); font-size: 12px; }
 .last-sync { margin-left: auto; color: var(--pixel-muted); font-size: 11px; }
 .last-sync.stale { color: var(--pixel-orange); }
-.team-board {
-  display: flex;
-  align-items: center;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 4px;
-  white-space: nowrap;
-  gap: 8px;
-  min-height: 30px;
-  margin: -5px 0 14px;
-  color: var(--pixel-muted);
-  font-size: 11px;
-}
-.team-board:empty { display: none; }
-.team-board-label {
-  margin-right: 3px;
-  color: var(--pixel-purple);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-.team-chip {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  padding: 5px 9px;
-  color: var(--pixel-ink);
-  background: color-mix(in srgb, var(--surface, #fff) 86%, #8167d8 14%);
-  border: 1px solid rgba(129, 103, 216, .22);
-  border-radius: 999px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.team-chip i { color: var(--pixel-purple); font-size: 9px; font-style: normal; }
-.team-empty { color: var(--pixel-muted); }
 
 .office-frame {
   overflow: hidden;

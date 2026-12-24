@@ -21,9 +21,9 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
   const waitingCount = byId('waitingCount')
   const staffCount = byId('staffCount')
   const teamCount = byId('teamCount')
+  const leadCount = byId('leadCount')
   const lastSync = byId('lastSync')
   const clock = byId('clock')
-  const teamBoard = byId('teamBoard')
   let snapshot: OfficeState | undefined
   let conversations: ReturnType<typeof conversationList> | undefined
   const roster = bindRoster(text, savedRoster, persist, () => {
@@ -37,7 +37,9 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
     if (controls.mode() === 'teams') {
       const groups = teamGroups(teams, roster.current(), controls.team(), query)
       const counts = teamSummary(groups)
-      activeCount.textContent = String(counts.leads ?? '—')
+      // The host exposes neither member activity nor a conversation-to-member mapping.
+      activeCount.textContent = text('暂不可用', 'Unavailable')
+      leadCount.textContent = String(counts.leads ?? '—')
       waitingCount.textContent = String(counts.missing)
       staffCount.textContent = String(counts.seats ?? '—')
       teamCount.textContent = String(counts.teams)
@@ -74,7 +76,6 @@ export function officeView(language: string, savedRoster: unknown, persist: (val
     if (rowsChanged) conversations = undefined
     if (teamsChanged) {
       controls.setTeams(teams)
-      teamBoard.innerHTML = floor.board(teams)
       roster.setTeams(teams)
     }
     if (controls.mode() === 'teams' ? teamsChanged : rowsChanged) render()

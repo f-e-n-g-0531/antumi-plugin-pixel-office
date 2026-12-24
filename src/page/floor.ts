@@ -97,14 +97,6 @@ export function floorMarkup(text: (zh: string, en: string) => string) {
     ]
   }
 
-  function board(teams: Team[]) {
-    const chips = teams.map(team =>
-      `<span class="team-chip"><i>◆</i>${escapeHtml(team.name || text('未命名团队', 'Unnamed team'))}</span>`
-    ).join('')
-    const empty = `<span class="team-empty">${text('暂无可读取团队', 'No readable teams')}</span>`
-    return `<span class="team-board-label">${text('协作团队', 'Teams')}</span>${chips || empty}`
-  }
-
   function empty(filtered: boolean) {
     const title = filtered ? text('没有匹配的员工', 'No matching staff') : text('办公室还很安静', 'The office is quiet')
     const hint = filtered ? text('换个筛选条件试试。', 'Try another filter or search term.')
@@ -112,5 +104,5 @@ export function floorMarkup(text: (zh: string, en: string) => string) {
     return `<div class="empty"><div><div class="empty-art">${filtered ? '⌕' : '⌂'}</div><strong>${title}</strong><span>${hint}</span></div></div>`
   }
 
-  return { employee, studios, teams, board, empty }
+  return { employee, studios, teams, empty }
 }
