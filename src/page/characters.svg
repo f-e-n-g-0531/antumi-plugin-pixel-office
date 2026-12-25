@@ -10,6 +10,8 @@
     <g id="badge-interrupted"><use href="#bubble"/><path d="M4 4h3v8H4zM9 4h3v8H9z"/></g>
     <g id="badge-running"><use href="#bubble"/><path d="M4 4h2v2h2v2H6v2H4V8h1V6H4zM8 10h5v2H8z"/></g>
     <g id="badge-idle"><use href="#bubble"/><path d="M5 5h6v2H9v2H7v1h4v2H5V9h2V7H5z"/></g>
+    <g id="badge-leader"><use href="#bubble"/><path d="M3 5h2v2h1V5h1V3h2v2h1v2h1V5h2v4h-1v1H4V9H3zM4 11h8v1H4z"/></g>
+    <g id="badge-member"><use href="#bubble"/><path d="M6 3h4v4H6zM5 8h6v1h1v3H4V9h1z"/></g>
     <g id="legs">
       <path d="M24 39h17v1h2v10h2v1h1v3h-7v-1h-2v-9H24z"/>
       <path fill="#41415e" d="M36 40h5v1h1v9h-4v-7h-2z"/>

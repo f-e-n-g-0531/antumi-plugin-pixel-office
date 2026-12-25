@@ -52,11 +52,11 @@ const lamp = '<use href="#lamp"/>'
 const cup = '<use href="#cup"/>'
 const accessories = [fern, books, lamp, cup, books, fern, lamp, cup, fern, cup, books, lamp]
 
-// A single small pixel stamp per visible seat. Shapes distinguish states without color.
-function badge(pose: keyof typeof screen) {
-  if (pose === 'member') return ''
-  const glyph = pose === 'stopped' ? 'idle' : pose
-  return `<use class="badge" href="#badge-${glyph}" transform="translate(18 -12) scale(.9)" pointer-events="none"/>`
+// Team seats show roster roles, never inferred conversation activity.
+function badge(pose: keyof typeof screen, desk: HTMLElement) {
+  let glyph: keyof typeof screen | 'leader' = pose === 'stopped' ? 'idle' : pose
+  if (pose === 'member' && desk.classList.contains('leader')) glyph = 'leader'
+  return `<use class="badge" href="#badge-${glyph}" pointer-events="none"/>`
 }
 
 function deskParts(status: keyof typeof screen, index: number, seed: number) {
@@ -105,7 +105,7 @@ export function drawDesks(room: HTMLElement, nearby: boolean) {
     if (!pose || !isPose(pose) || person === undefined) return
     const { look, seed } = appearance(person, desk.dataset.outfit)
     desk.innerHTML = `<span class="scene ${look}" aria-hidden="true">
-      <svg viewBox="0 0 96 60" shape-rendering="crispEdges">${deskParts(pose, index, seed)}${badge(pose)}
+      <svg viewBox="0 0 96 60" shape-rendering="crispEdges">${deskParts(pose, index, seed)}${badge(pose, desk)}
         ${desk.dataset.favorite !== undefined ? '<path class="star" fill="#ffe365" stroke="#201b32" d="M43 -10h3v4h5v3h-3v6l-4 -3 -4 3v-6h-3v-3h5z"/>' : ''}</svg>
     </span>`
   })

@@ -21,8 +21,9 @@ assert.ok(palettes.size > 100)
 for (const id of parts) assert.equal(html.split('id="' + id + '"').length, 2, id)
 for (const id of ['braid', 'beret', 'flower', 'frames', 'earbud', 'tie', 'check', 'sailor']) assert.ok(parts.has(id), id)
 
-const seats = ['running', 'waiting', 'failed', 'member'].map(pose => ({
-  dataset: { pose, person: 'employee-21' },
+const seats = ['running', 'waiting', 'failed', 'member', 'leader', 'stopped'].map(role => ({
+  dataset: { pose: role === 'leader' ? 'member' : role, person: 'employee-21' },
+  classList: { contains: name => name === role },
   innerHTML: '', replaceChildren() { this.innerHTML = '' },
 }))
 const commons = { innerHTML: '' }
@@ -33,6 +34,8 @@ const studio = {
 }
 drawDesks(studio, true)
 const artwork = seats.map(seat => seat.innerHTML)
+assert.deepEqual(artwork.map(svg => svg.match(/href="#badge-(\w+)"/)?.[1]),
+  ['running', 'waiting', 'failed', 'member', 'leader', 'idle'])
 const { look, seed } = appearance('employee-21')
 assert.ok(artwork.every(svg => svg.includes(look) && svg.includes(wardrobe(seed).head) && svg.includes(wardrobe(seed).torso)))
 for (const area of ['washroom', 'cafe', 'cooler', 'lounge']) assert.ok(commons.innerHTML.includes('href="#' + area + '"'))

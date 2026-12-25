@@ -52,7 +52,7 @@ const parts = new Set(Array.from((pageScript + html).matchAll(/<use\b[^>]*href="
 for (const id of ['chair', 'legs', 'desk', 'hand']) {
   assert.ok(parts.has(id), 'missing workstation part: ' + id)
 }
-for (const state of ['starting', 'running', 'waiting', 'failed', 'interrupted', 'idle']) parts.add('badge-' + state)
+for (const glyph of ['starting', 'running', 'waiting', 'failed', 'interrupted', 'idle', 'leader', 'member']) parts.add('badge-' + glyph)
 for (const id of parts) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing or duplicate sprite: ' + id)
 }

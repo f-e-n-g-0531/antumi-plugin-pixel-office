@@ -71,7 +71,7 @@ export function floorMarkup(text: (zh: string, en: string) => string, outfits?: 
     const role = member.leader ? text('队长', 'Lead') : text('成员', 'Member')
     const person = JSON.stringify([group.id, member.id])
     return `<button type="button" class="employee member${member.leader ? ' leader' : ''}" data-can-rest
-      aria-haspopup="dialog" aria-label="${name} · ${team}" data-person="${escapeHtml(person)}"${outfit('m:' + person)}
+      aria-haspopup="dialog" aria-label="${name} · ${team} · ${role}" data-person="${escapeHtml(person)}"${outfit('m:' + person)}
       data-name="${name}" data-context="${team}" data-status="${role}"
       data-pose="member" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
   }

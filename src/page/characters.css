@@ -122,7 +122,10 @@
 .state-failed { --badge: #ff7f89; }
 .state-interrupted { --badge: #ffac61; }
 .state-running { --badge: #89efc3; }
-.employee[data-facing=left] .badge { transform: translate(32px,-12px) scale(-.9,.9); }
+.member { --badge: #a6ddff; }
+.member.leader { --badge: #ffda79; }
+.badge { transform: translate(18px, -16px) scale(.9); }
+.employee[data-facing=left] .badge { transform: translate(32px, -16px) scale(-.9,.9); }
 .away :is(.badge, .star) { display: none; }
 .located { outline: 3px solid #382454 !important; box-shadow: 0 0 0 6px #fff490; border-radius: 10px; }
 .walker[data-favorite]::before {
