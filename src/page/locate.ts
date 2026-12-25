@@ -8,7 +8,9 @@ export function bindLocator(office: HTMLElement, text: OfficeLocale['text'], res
   const search = control('searchInput', HTMLInputElement)
   open.textContent = text('定位', 'Locate')
   byId('finderTitle').textContent = text('定位到完整楼层', 'Find on full floor')
-  byId('finderClose').textContent = text('取消', 'Cancel')
+  const close = byId('finderClose')
+  close.textContent = text('取消', 'Cancel')
+  close.addEventListener('click', () => dialog.close())
   let target: HTMLButtonElement | undefined
   let marked: HTMLElement | undefined
   let timeout = 0
@@ -30,17 +32,20 @@ export function bindLocator(office: HTMLElement, text: OfficeLocale['text'], res
     timeout = window.setTimeout(clear, 2400)
   }
   function choose(id: string) {
+    if (!seats().some(seat => seat.dataset.person === id)) return
     dialog.close()
     restore()
     const found = seats().find(seat => seat.dataset.person === id)
     if (found) show(found)
     else open.focus()
   }
-  function find() {
-    const all = seats()
-    if (!all.length) return
-    if (all.length === 1) return choose(all[0].dataset.person!)
-    // Build the picker only on request; results use the same full, filtered data as keyboard navigation.
+  function updatePicker(all: HTMLButtonElement[]) {
+    if (!all.length) {
+      dialog.close()
+      search.focus()
+      return
+    }
+    const focused = document.activeElement
     const buttons = all.map(seat => {
       const item = document.createElement('button')
       item.type = 'button'
@@ -49,8 +54,17 @@ export function bindLocator(office: HTMLElement, text: OfficeLocale['text'], res
       return item
     })
     results.replaceChildren(...buttons)
-    dialog.showModal()
-    buttons[0].focus()
+    if (!dialog.open) dialog.showModal()
+    if (focused !== close) {
+      const id = focused instanceof HTMLButtonElement ? focused.dataset.person : undefined
+      const current = buttons.find(button => button.dataset.person === id) ?? buttons[0]
+      current.focus()
+    }
+  }
+  function find() {
+    const all = seats()
+    if (all.length === 1) return choose(all[0].dataset.person!)
+    updatePicker(all)
   }
   open.addEventListener('click', find)
   search.addEventListener('keydown', e => {
@@ -62,9 +76,12 @@ export function bindLocator(office: HTMLElement, text: OfficeLocale['text'], res
   results.addEventListener('click', e => {
     if (e.target instanceof HTMLButtonElement) choose(e.target.dataset.person!)
   })
-  dialog.addEventListener('close', () => results.replaceChildren())
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) results.replaceChildren()
+  })
   return () => {
     open.disabled = !office.querySelector('.employee')
+    if (dialog.open) updatePicker(seats())
     if (!target || target.isConnected) return
     const old = target
     clear()

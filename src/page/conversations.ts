@@ -13,7 +13,8 @@ export type ConversationRow = {
 }
 
 function statusOf({ state, lastTurn }: OfficeConversation): Status {
-  if (state === 'stopped' && (lastTurn === 'failed' || lastTurn === 'interrupted')) return lastTurn
+  // A finished turn can leave its agent process online and idle.
+  if ((state === 'idle' || state === 'stopped') && (lastTurn === 'failed' || lastTurn === 'interrupted')) return lastTurn
   return state
 }
 

@@ -30,6 +30,20 @@ assert.equal(list.interrupted, 1)
 assert.equal(list.failed, 1)
 assert.deepEqual(list.matching('attention', '').map(row => row.status), ['waiting', 'failed', 'interrupted'])
 assert.equal(list.matching('failed', 'task 3').length, 1)
+// A failed or interrupted turn need not stop the agent process.
+const online = conversations.map(row => row.state === 'stopped' ? { ...row, state: 'idle' } : row)
+const live = conversationList(online)
+assert.deepEqual([live.failed, live.interrupted, live.attention, live.idle], [1, 1, 3, 2])
+for (const lastTurn of ['failed', 'interrupted']) {
+  const [row] = live.matching(lastTurn, '')
+  assert.equal(row.status, lastTurn)
+  assert.equal(sameConversations([online[1]], [{ ...online[1], lastTurn }]), false)
+  for (const state of ['starting', 'running', 'waiting']) {
+    const current = conversationList([{ ...online[1], state, lastTurn }])
+    assert.equal(current.matching('all', '')[0].status, state)
+    assert.equal(current.attention, Number(state === 'waiting'))
+  }
+}
 const stars = new Set(['1', '4', 'not-visible'])
 assert.equal(conversationList(conversations, stars).matching('favorites', 'task 4').length, 1)
 const old = { ...conversations[7], lastTurn: 'completed' }

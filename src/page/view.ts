@@ -58,7 +58,10 @@ export function officeView(language: string, savedState: unknown, persist: (valu
     animationError.textContent = favoriteError.textContent = ''
   }
   function savePreferences() {
-    try { saveState(roster.current()) } catch {
+    try {
+      saveState(roster.current())
+      roster.clearSaveError()
+    } catch {
       animationError.textContent = favoriteError.textContent = text('设置仅本次有效，原有数据未被覆盖。', 'Session only. Previously saved data retained.')
     }
   }
@@ -68,6 +71,7 @@ export function officeView(language: string, savedState: unknown, persist: (valu
 
   function render() {
     if (!snapshot) return
+    const focused = document.activeElement
     const { teams } = snapshot
     const query = controls.query()
     matchCount.hidden = controls.mode() === 'teams'
@@ -96,8 +100,8 @@ export function officeView(language: string, savedState: unknown, persist: (valu
       office.setAttribute('aria-label', text(`${rows.length} 位员工`, `${rows.length} staff members`))
       rooms.render(rows.length ? floor.studios(rows) : [floor.empty(controls.status() !== 'all' || !!query)])
     }
-    refreshProfile()
     refreshLocator()
+    refreshProfile(focused)
   }
 
   function renderClock() {

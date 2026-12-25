@@ -13,6 +13,7 @@ export function bindRoster(
   const importRoster = control('importRoster', HTMLButtonElement)
   const clearRoster = control('clearRoster', HTMLButtonElement)
   const rosterError = byId('rosterError')
+  const saveError = text('无法保存名单（上限 32 KiB），上次保存的数据未变。', 'Could not save roster (32 KiB limit). Previous saved data retained.')
   clearRoster.textContent = text('清除名单', 'Clear roster')
   let teams: Team[] = []
   let roster: Roster | null = null
@@ -40,7 +41,7 @@ export function bindRoster(
     try {
       persist(value)
     } catch {
-      rosterError.textContent = text('无法保存名单（上限 32 KiB），上次保存的数据未变。', 'Could not save roster (32 KiB limit). Previous saved data retained.')
+      rosterError.textContent = saveError
     }
     setRoster(value)
     onChange()
@@ -74,6 +75,9 @@ export function bindRoster(
 
   return {
     current: () => roster,
+    clearSaveError() {
+      if (rosterError.textContent === saveError) rosterError.textContent = ''
+    },
     setTeams(visible: Team[]) {
       teams = visible
       importRoster.disabled = !teams.length

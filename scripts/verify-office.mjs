@@ -6,6 +6,52 @@ const { chromium } = createRequire(import.meta.url)('playwright-core')
 const browser = await chromium.launch()
 const build = process.argv[2] || 'dist/plugin'
 const preview = build.endsWith('preview')
+async function checkRefresh(page, frame) {
+  const get = selector => frame.locator(selector)
+  const refresh = async change => {
+    await page.evaluate(change)
+    // Use the same refresh path while a modal makes the toolbar inert.
+    await frame.evaluate(() => document.querySelector('#refresh').click())
+    await frame.waitForFunction(() => !document.querySelector('#refresh').disabled)
+  }
+  const focused = () => frame.evaluate(() => document.activeElement.dataset.person || document.activeElement.id)
+  await get('.employee[data-person="key-0"]').focus()
+  await refresh(() => {
+    window.rows[3].state = window.rows[4].state = 'idle'
+    window.rows[1].title = 'Renamed'
+  })
+  assert.equal(await focused(), 'key-0')
+  assert.equal(await get('#attentionCount').innerText(), '3')
+  assert.equal(await get('.state-failed,.state-interrupted').count(), 2)
+  await get('#searchInput').fill('Twin')
+  await get('#locate').click()
+  await get('#finderClose').click()
+  await get('#finder').waitFor({ state: 'hidden' })
+  assert.equal(await get('#searchInput').inputValue(), 'Twin')
+  await get('#locate').click()
+  await get('#matches button').last().focus()
+  await refresh(() => { window.removed = window.rows.shift() })
+  assert.equal(await focused(), 'key-99')
+  assert.equal(await get('#matches button').count(), 1)
+  await refresh(() => { window.rows.at(-1).title = 'Updated' })
+  assert.deepEqual(await get('#matches button').allInnerTexts(), ['Twin · Updated'])
+  await refresh(() => { window.rows.at(-1).agentLabel = 'Other' })
+  assert.equal(await get('#finder').isVisible(), false)
+  assert.equal(await focused(), 'searchInput')
+  assert.equal(await get('#searchInput').inputValue(), 'Twin')
+  await get('#searchInput').fill('')
+  await refresh(() => {
+    window.rows.unshift(window.removed)
+    Object.assign(window.rows.at(-1), { agentLabel: 'Twin', title: 'Title 99 <&>' })
+  })
+  await get('#viewMode').selectOption('teams')
+  await get('.member').first().press('Enter')
+  await refresh(() => { window.removedTeam = window.teams.shift() })
+  await get('#teamFilter:focus').waitFor()
+  await refresh(() => { window.teams.unshift(window.removedTeam) })
+  await get('#viewMode').selectOption('conversations')
+}
+
 async function check(width, scheme, locale) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' })
   const errors = []
@@ -18,7 +64,7 @@ async function check(width, scheme, locale) {
   })
   await page.addInitScript(({ scheme, locale }) => {
     if (window !== parent) return
-    const teams = ['East', 'West'].map(name => ({ id: name, name }))
+    const teams = window.teams = ['East', 'West'].map(name => ({ id: name, name }))
     window.saved = { animations: false, roster: { kind: 'office-seats', teams: teams.map(t => [t.id, [['1', 'Alex']]]) } }
     window.rows = Array.from({ length: 100 }, (_, i) => ({ id: `key-${i}`, taskId: i ? null : 'task',
       agentLabel: i === 0 || i === 99 ? 'Twin' : `Agent ${i}`, title: `Title ${i} <&>`, updatedAt: Date.now() - 180000 - i,
@@ -58,6 +104,7 @@ async function check(width, scheme, locale) {
     await get('.snack').first().waitFor()
     await page.screenshot({ path: `dist/forest-${width}.png` })
   }
+  await checkRefresh(page, frame)
   await get('[data-filter=attention]').press('Enter')
   await count('.employee', 3)
   await get('[data-filter=failed]').click()

@@ -6,6 +6,38 @@ const { chromium } = createRequire(import.meta.url)('playwright-core')
 const browser = await chromium.launch()
 const roster = { kind: 'office-roster', teams: [{ id: 'a', members: [{ id: '1', name: 'Alex', leader: true }] }] }
 
+async function checkRosterRecovery(page, frame) {
+  const get = selector => frame.locator(selector)
+  // The compact roster fits with animations on, but not with the extra animations:false field.
+  const members = Array.from({ length: 198 }, (_, i) => ({ id: `m${i}`, name: '李'.repeat(51), leader: i === 0 }))
+  const compact = { kind: 'office-seats', teams: [['a', members.map(m => [m.id, m.name])]] }
+  let padding = 32768 - Buffer.byteLength(JSON.stringify(compact))
+  assert.ok(padding >= 0 && padding <= members.length * 9)
+  for (const member of members) {
+    const extra = Math.min(padding, 9)
+    member.name += 'x'.repeat(extra)
+    padding -= extra
+  }
+  await get('#animations').uncheck()
+  await get('#viewMode').selectOption('teams')
+  const upload = data => get('#rosterFile').setInputFiles({ name: 'roster.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(data)) })
+  await upload({ kind: 'office-roster', teams: [{ id: 'a', members }] })
+  await get('#rosterError').getByText(/32 KiB/).waitFor()
+  await get('#animations').check()
+  await page.waitForFunction(n => window.saved?.kind === 'office-seats' && window.saved.teams[0][1].length === n, members.length)
+  assert.equal(await get('#rosterError').textContent(), '')
+  await upload(roster)
+  await page.waitForFunction(() => window.saved?.kind === 'office-roster')
+  await upload({ kind: 'invalid' })
+  await get('#rosterError').waitFor()
+  const error = await get('#rosterError').textContent()
+  await get('#animations').uncheck()
+  await page.waitForFunction(() => window.saved?.animations === false)
+  assert.ok(error && !error.includes('32 KiB'))
+  assert.equal(await get('#rosterError').textContent(), error)
+}
+
 async function check(scheme, width, locale) {
   const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: scheme })
   const errors = []
@@ -103,6 +135,7 @@ async function check(scheme, width, locale) {
   await frame.waitForFunction(() => document.querySelectorAll('.state-running').length === 2)
   assert.equal(await frame.locator('.walker, .away').count(), 0)
   assert.deepEqual(await page.evaluate(() => window.saved), roster)
+  await checkRosterRecovery(page, frame)
   assert.equal(await frame.evaluate(() => document.documentElement.scrollWidth), width)
   assert.deepEqual(errors, [])
   console.log(`Animation switch OK: ${scheme}, ${width}px, ${locale}`)

@@ -48,19 +48,31 @@ export function bindProfile(office: HTMLElement, { text, updatedAt, elapsed }: O
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close()
   })
+  function currentSeat(previous: HTMLButtonElement) {
+    if (previous.isConnected) return previous
+    return Array.from(office.querySelectorAll<HTMLButtonElement>('button.employee')).find(button =>
+      button.dataset.person === previous.dataset.person && button.classList.contains('member') === previous.classList.contains('member'))
+  }
+  function restoreFocus(previous: HTMLButtonElement) {
+    const fallback = office.classList.contains('team-floor') ? 'teamFilter' : 'statusFilter'
+    const target = currentSeat(previous) ?? byId(fallback)
+    target.focus({ preventScroll: true })
+  }
   dialog.addEventListener('close', () => {
-    if (selected?.isConnected) selected.focus({ preventScroll: true })
-    else byId('statusFilter').focus({ preventScroll: true })
+    if (dialog.open) return
+    if (selected) restoreFocus(selected)
     selected = undefined
   })
 
-  // Refreshes can reorder desks while the same person's profile is open.
-  return () => {
-    if (!dialog.open || !selected) return
-    const key = selected.dataset.person
-    const current = selected.isConnected ? selected :
-      Array.from(office.querySelectorAll<HTMLButtonElement>('button.employee')).find(button => button.dataset.person === key)
-    if (current) show(current)
-    else dialog.close()
+  // A room replacement can detach either the open profile's seat or a keyboard user's seat.
+  return (focused?: Element | null) => {
+    if (dialog.open && selected) {
+      const current = currentSeat(selected)
+      if (current) show(current)
+      else dialog.close()
+    } else if (focused instanceof HTMLButtonElement && focused.matches('.employee')
+      && !focused.isConnected && document.activeElement === document.body) {
+      restoreFocus(focused)
+    }
   }
 }
