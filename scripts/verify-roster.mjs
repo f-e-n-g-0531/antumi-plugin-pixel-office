@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { floorMarkup } from '../src/page/floor.ts'
+import { agentStatuses } from '../src/page/conversations.ts'
 import { readRoster, restoreRoster, rosterState, teamGroups, teamSummary } from '../src/page/roster.ts'
 
 const teams = Array.from({ length: 17 }, (_, i) => ({ id: String(i), name: 'Studio ' + i }))
@@ -15,9 +16,16 @@ const config = { kind: 'antumi-config', schemaVersion: 1, squads }
 const roster = readRoster(config, teams)
 assert.equal(JSON.stringify(roster).includes('private'), false)
 assert.deepEqual(readRoster(JSON.parse(JSON.stringify(roster))), roster)
-const all = teamGroups(teams, roster, '', '')
+const statuses = agentStatuses([
+  { id: 'c1', agent: '0', state: 'running', lastTurn: null, title: '', agentLabel: '', taskId: null, updatedAt: 1 },
+  { id: 'c2', agent: '1', state: 'idle', lastTurn: 'failed', title: '', agentLabel: '', taskId: null, updatedAt: 2 },
+])
+const all = teamGroups(teams, roster, '', '', statuses)
 assert.equal(all.length, 17)
 assert.equal(all.flatMap(group => group.members).length, 68)
+assert.equal(all[0].members.find(member => member.id === '0').status, 'running')
+assert.equal(all[0].members.find(member => member.id === '1').status, 'failed')
+assert.equal(all[0].members.find(member => member.id === '2').status, undefined)
 assert.ok(all.every(group => group.members[0].leader))
 assert.deepEqual(teamSummary(all), { teams: 17, seats: 68, leads: 17, missing: 0 })
 const floor = floorMarkup((zh, en) => en)
@@ -29,11 +37,16 @@ assert.match(rooms, /class="open-plan"/)
 assert.equal(rooms.match(/data-can-rest/g).length, 68)
 assert.equal(rooms.match(/><\/button>/g).length, 68)
 assert.equal(rooms.match(/href="#cafe"/g).length, 1)
-assert.equal(rooms.match(/data-status="Lead"/g).length, 17)
+assert.equal(rooms.match(/data-status="Lead · Working"/g)?.length ?? 0, 0)
+assert.equal(rooms.match(/data-status="Lead"/g)?.length ?? 0, 17)
+assert.equal(rooms.match(/data-status="Member · Working"/g)?.length ?? 0, 17)
+assert.equal(rooms.match(/data-status="Member · Failed"/g)?.length ?? 0, 17)
+assert.equal(rooms.match(/data-pose="running"/g)?.length ?? 0, 17)
+assert.equal(rooms.match(/data-pose="failed"/g)?.length ?? 0, 17)
 assert.equal(new Set(rooms.match(/data-person="[^"]+"/g)).size, 68)
 assert.equal(rooms.match(/aria-haspopup="dialog"/g).length, 68)
 assert.doesNotMatch(rooms, /employee-head|employee-meta| title=/)
-assert.doesNotMatch(rooms, /data-updated|state-idle|state-running/)
+assert.doesNotMatch(rooms, /data-updated/)
 const members = Array.from({ length: 13 }, (_, i) => ({ id: String(i), name: 'Member ' + i, leader: i === 0 }))
 const large = floor.teams([{ id: '0', name: 'Large', members, total: 13 }], true).join('')
 assert.equal(large.match(/class="studio"/g).length, 1)

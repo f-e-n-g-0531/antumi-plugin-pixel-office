@@ -1,8 +1,10 @@
 import type { Team } from '../office'
+import type { MemberStatus } from './conversations'
 
 export type Member = { id: string; name: string; leader: boolean }
 export type Roster = { kind: 'office-roster'; teams: { id: string; members: Member[] }[] }
-export type TeamGroup = Team & { members?: Member[]; total?: number }
+export type TeamMember = Member & { status?: MemberStatus }
+export type TeamGroup = Team & { members?: TeamMember[]; total?: number }
 
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -64,10 +66,11 @@ export function restoreRoster(input: unknown): Roster {
   return readRoster({ kind: 'office-roster', teams })
 }
 
-export function teamGroups(teams: Team[], roster: Roster | null, selected: string, query: string): TeamGroup[] {
+export function teamGroups(teams: Team[], roster: Roster | null, selected: string, query: string,
+  statuses: ReadonlyMap<string, MemberStatus> = new Map()): TeamGroup[] {
   const byTeam = new Map(roster?.teams.map(team => [team.id, team.members]))
   return teams.filter(team => !selected || team.id === selected).flatMap(team => {
-    const members = byTeam.get(team.id)
+    const members = byTeam.get(team.id)?.map(member => ({ ...member, status: statuses.get(member.id) }))
     const all = team.name.toLocaleLowerCase().includes(query)
     const shown = all ? members : members?.filter(member => member.name.toLocaleLowerCase().includes(query))
     return all || shown?.length ? [{ ...team, members: shown, total: members?.length }] : []

@@ -1,5 +1,5 @@
 import type { OfficeState } from '../office'
-import { conversationList, sameConversations, transitions } from './conversations.ts'
+import { agentStatuses, conversationList, sameConversations, transitions } from './conversations.ts'
 import { bindControls, byId } from './controls.ts'
 import { floorMarkup } from './floor.ts'
 import { officeLocale } from './locale.ts'
@@ -53,6 +53,7 @@ export function officeView(language: string, savedState: unknown, persist: (valu
   const clock = byId('clock')
   let snapshot: OfficeState | undefined
   let conversations: ReturnType<typeof conversationList> | undefined
+  let statuses = new Map<string, import('./conversations.ts').MemberStatus>()
   function saveState(value: Roster | null) {
     persist(savedOffice(value, settings.animations, favorites, studio?.extras()))
     animationError.textContent = favoriteError.textContent = ''
@@ -76,7 +77,7 @@ export function officeView(language: string, savedState: unknown, persist: (valu
     const query = controls.query()
     matchCount.hidden = controls.mode() === 'teams'
     if (controls.mode() === 'teams') {
-      const groups = teamGroups(teams, roster.current(), controls.team(), query)
+      const groups = teamGroups(teams, roster.current(), controls.team(), query, statuses)
       const counts = teamSummary(groups)
       // The host exposes neither member activity nor a conversation-to-member mapping.
       activeCount.textContent = text('暂不可用', 'Unavailable')
@@ -125,12 +126,15 @@ export function officeView(language: string, savedState: unknown, persist: (valu
       ? transitions(snapshot.conversations, state.conversations) : undefined
     live = !document.hidden
     snapshot = state
-    if (rowsChanged) conversations = undefined
+    if (rowsChanged) {
+      conversations = undefined
+      statuses = agentStatuses(state.conversations)
+    }
     if (teamsChanged) {
       controls.setTeams(teams)
       roster.setTeams(teams)
     }
-    if (controls.mode() === 'teams' ? teamsChanged : rowsChanged) render()
+    if (controls.mode() === 'teams' ? teamsChanged || rowsChanged : rowsChanged) render()
     else if (teamsChanged) teamCount.textContent = String(teams.length)
     if (changes?.size) rooms.react(changes)
     lastSync.textContent = text(`上次同步 · ${time(state.generatedAt)}`, `Last sync · ${time(state.generatedAt)}`)

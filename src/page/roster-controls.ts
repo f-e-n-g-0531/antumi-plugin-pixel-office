@@ -23,7 +23,7 @@ export function bindRoster(
     importRoster.textContent = roster ? text('更新名单', 'Replace roster') : text('导入名单', 'Import roster')
     clearRoster.hidden = !roster
     byId('rosterHint').textContent = roster
-      ? text('插件无法读取成员的实时工作状态，动画仅供展示。成员变动后请更新名单。', 'Live member status is unavailable. Animations are illustrative. Reimport after membership changes.')
+      ? text('状态按成员 ID 尝试匹配会话；未匹配成员显示角色图标。成员变动后请更新名单。', 'Status is best-effort matched by member ID; unmatched members show a role icon. Reimport after membership changes.')
       : text('Antumi 仅提供团队名称。可从「配置迁移」导出团队 JSON，导入后名单保存在本地。', 'Antumi supplies team names only. Export teams from Config transfer, then import the JSON to save a local roster.')
   }
 

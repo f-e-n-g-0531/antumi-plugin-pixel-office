@@ -1,6 +1,6 @@
 import { facilities } from './sprites.ts'
 import type { Team } from '../office'
-import type { ConversationRow } from './conversations'
+import type { ConversationRow, MemberStatus } from './conversations'
 import type { Member, TeamGroup } from './roster'
 
 const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (character) => ({
@@ -69,11 +69,14 @@ export function floorMarkup(text: (zh: string, en: string) => string, outfits?: 
     const team = escapeHtml(group.name)
     const name = escapeHtml(member.name)
     const role = member.leader ? text('队长', 'Lead') : text('成员', 'Member')
+    const status = 'status' in member ? member.status as MemberStatus | undefined : undefined
     const person = JSON.stringify([group.id, member.id])
-    return `<button type="button" class="employee member${member.leader ? ' leader' : ''}" data-can-rest
-      aria-haspopup="dialog" aria-label="${name} · ${team} · ${role}" data-person="${escapeHtml(person)}"${outfit('m:' + person)}
-      data-name="${name}" data-context="${team}" data-status="${role}"
-      data-pose="member" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
+    const classes = `employee member${member.leader ? ' leader' : ''}${status ? ` state-${status}` : ''}`
+    const statusLabel = status === 'running' ? text('工作中', 'Working') : status === 'starting' ? text('启动中', 'Starting') : status === 'waiting' ? text('等待处理', 'Waiting') : status === 'failed' ? text('失败', 'Failed') : status === 'interrupted' ? text('中断', 'Interrupted') : text('空闲', 'Idle')
+    const label = status ? `${role} · ${statusLabel}` : role
+    return `<button type="button" class="${classes}" data-can-rest
+      aria-haspopup="dialog" aria-label="${name} · ${team} · ${escapeHtml(label)}" data-person="${escapeHtml(person)}"${outfit('m:' + person)}
+      data-name="${name}" data-context="${team}" data-status="${escapeHtml(label)}" data-pose="${status ?? 'member'}" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
   }
 
   function teams(groups: TeamGroup[], hasTeams: boolean) {
