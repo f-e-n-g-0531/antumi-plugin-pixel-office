@@ -169,6 +169,8 @@
 
 以下内容面向插件开发者，不影响普通用户使用。
 
+规划中：[空闲角色的智能互动模式开发计划](docs/smart-interaction-plan.md)（尚未实现）。
+
 ```bash
 npm install
 npm run check
