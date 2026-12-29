@@ -13,4 +13,13 @@ runs:
       working-directory: dist/antumi-plugins
       run: npm ci --ignore-scripts --no-audit --no-fund
     - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
       run: npm run test:market
+    - shell: bash
+      if: always()
+      run: |
+        if [[ -f dist/market-scan.md ]]; then
+          cat dist/market-scan.md >> "$GITHUB_STEP_SUMMARY"
+        fi

@@ -86,6 +86,8 @@ npm run test:browser
 npm run test:market
 ```
 
+`npm run test:market` 使用 GitHub CLI 只读查询本仓库的正式发布，按版本号选取低于当前版本的最高稳定版。验证 GitHub 附件 SHA-256、插件 ID 和版本后，用官方扫描器对比两版。无法取得可信基线时会提示并改用单包扫描；无对比不代表权限未扩大。离线可用 `npm run test:market -- --standalone`。预览版始终单独扫描。报告位于 `dist/market-scan.md` 和 `dist/market-scan.json`。市场实际审核以市场收录的版本为准。
+
 涉及预览版时执行：
 
 ```bash

@@ -2,7 +2,7 @@
 
 每个工位代表一个 Antumi 会话。看看谁在工作、谁在等你回复，或切换到「团队」查看成员席位。空闲时，小人会离座散步、接咖啡，开工后再回到桌前。
 
-**[下载正式版 `v0.5.1`（ZIP）](https://github.com/f-e-n-g-0531/antumi-plugin-pixel-office/releases/download/v0.5.1/antumi-plugin-pixel-office-0.5.1.zip)** · [更新日志](CHANGELOG.md)
+**[下载正式版 `v0.5.2`（ZIP）](https://github.com/f-e-n-g-0531/antumi-plugin-pixel-office/releases/download/v0.5.2/antumi-plugin-pixel-office-0.5.2.zip)** · [更新日志](CHANGELOG.md)
 
 在 Antumi 的插件管理中安装下载的 ZIP，然后打开「办公室」。支持 Antumi `>=0.23.4-beta.1 <1.0.0`，界面跟随宿主的语言（中文或英文）和明暗主题。
 
