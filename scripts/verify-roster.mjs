@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import { floorMarkup } from '../src/page/floor.ts'
 import { agentStatuses } from '../src/page/conversations.ts'
+import { officeMood, officePulse } from '../src/page/office-pulse.ts'
 import { readRoster, restoreRoster, rosterState, teamGroups, teamSummary } from '../src/page/roster.ts'
 
+const teamPulse = { mode: 'teams', total: 4, active: 0, waiting: 0, attention: 0, teams: 1, seats: 4 }
+assert.equal(officeMood(teamPulse), 'teamwork')
+assert.match(officePulse((zh, en) => en, teamPulse), /team|seat/)
 const teams = Array.from({ length: 17 }, (_, i) => ({ id: String(i), name: 'Studio ' + i }))
 const squads = teams.map(team => ({
   sourceId: team.id,

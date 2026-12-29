@@ -31,18 +31,21 @@ assert.ok(html.includes(localScript), 'missing local page script')
 assert.doesNotMatch(html.replace(localScript, ''), /<(?:script|base)\b|\son[a-z]+\s*=/i,
   'unexpected script, base URL or inline handler')
 assert.doesNotMatch(html, /id="teamBoard"/, 'conversation view must not include a team list')
+const buttons = html.match(/<button\b[^>]*>/gi) ?? []
+assert.equal(buttons.length, 1, 'refresh must be the only static button')
+assert.match(buttons[0], /\bid="refresh"/)
 for (const id of ['office', 'refresh', 'activeCount', 'waitingCount', 'staffCount', 'teamCount',
-  'leadCard', 'leadCount', 'leadLabel', 'viewMode', 'teamFilter', 'rosterFile', 'importRoster', 'clearRoster', 'statusFilter', 'searchInput',
-  'animations', 'animationLabel', 'profile', 'profileName', 'profileClose', 'profileContext', 'profileStatus', 'profileTime']) {
+  'leadCard', 'leadCount', 'leadLabel', 'viewMode', 'teamFilter', 'rosterFile', 'rosterImportLabel', 'statusFilter', 'searchInput',
+  'animations', 'animationLabel', 'profile', 'profileName', 'profileDismiss', 'profileContext', 'profileStatus', 'profileTime']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'missing element: ' + id)
 }
 const pageScript = strFromU8(archive['page/page.js'])
 const css = strFromU8(archive['page/page.css'])
 assert.match(html, /<input type="checkbox" role="switch" id="animations" checked/)
 assert.match(css, /\.animations-off/)
-assert.doesNotMatch(css + pageScript, /prefers-reduced-motion/)
+assert.match(css + pageScript, /prefers-reduced-motion/)
 assert.doesNotMatch(css, /@import\b/, 'CSS dependencies must be bundled')
-for (const selector of ['.office-header', '.studio', '.island', '.walker']) {
+for (const selector of ['.office-header', '.studio', '.island', '.walker', '.office-frame']) {
   assert.ok(css.includes(selector), 'missing packaged style: ' + selector)
 }
 assert.ok(!html.includes('<!-- sprites -->'), 'sprite markup was not inserted')

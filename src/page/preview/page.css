@@ -10,7 +10,6 @@
 }
 #outfitEditor label:nth-of-type(odd) { margin-right: 12px; }
 #outfitEditor select { padding-right: 4px; min-width: 0; }
-#outfitEditor button { margin-top: 12px; width: 100%; }
 
 [data-scene=forest] .studio {
   --plank: #b6caa4; --groove: #90ad89; --wall: #e5f0cf; --board: #678d79; --tile: #c3dac2;

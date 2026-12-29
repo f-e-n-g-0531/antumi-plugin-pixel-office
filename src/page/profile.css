@@ -7,6 +7,7 @@
   color: var(--pixel-ink);
   background: var(--surface, white);
   box-shadow: 0 22px 80px var(--pixel-shadow);
+  overflow: auto;
   overflow-wrap: anywhere;
 }
 #profile::backdrop { background: rgb(23 15 45 / 38%); }
@@ -14,21 +15,6 @@
   padding: 20px;
   background: linear-gradient(155deg, var(--pixel-floor), transparent 65%);
 }
-#profileClose {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 34px;
-  height: 34px;
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 22px;
-  color: var(--pixel-muted);
-}
-#profileClose:hover { background: var(--pixel-line); }
-#profileClose:focus-visible { outline: 2px solid var(--pixel-purple); }
 #profilePortrait {
   width: 82px;
   margin: auto;
@@ -51,8 +37,7 @@
 #profileDetails dt { color: var(--pixel-muted); }
 #profileContext { white-space: pre-wrap; text-align: start; }
 #profileElapsed { display: block; color: var(--pixel-muted); font-weight: 400; }
-#favorite { margin-top: 8px; width: 100%; }
-#favorite[aria-pressed=true] { background: var(--pixel-floor); border-color: var(--pixel-purple); }
-#favoriteError { font-size: 12px; margin: 6px 0 0; }
-#favoriteError:empty { display: none; }
+.profile-caption { margin: 12px 0 0; color: var(--pixel-muted); font-size: 12px; text-align: center; }
+#profileError { font-size: 12px; margin: 6px 0 0; }
+#profileError:empty { display: none; }
 #profileDetails dd { margin: 0; text-align: right; font-weight: 600; }

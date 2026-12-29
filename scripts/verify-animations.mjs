@@ -39,7 +39,7 @@ async function checkRosterRecovery(page, frame) {
 }
 
 async function check(scheme, width, locale) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce', colorScheme: scheme })
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'no-preference', colorScheme: scheme })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => {
@@ -72,7 +72,7 @@ async function check(scheme, width, locale) {
   }, { roster, scheme, locale })
   await page.goto('https://office.invalid/')
   const frame = page.frames()[1]
-  const toggle = frame.getByRole('switch', { name: locale === 'en' ? 'Animations' : '动画' })
+  const toggle = frame.getByRole('switch', { name: locale === 'en' ? 'Toggle animations' : '动画开关' })
   const waitForWalk = () => frame.locator('.walker.walking').waitFor({ timeout: 6000 })
   const stopped = async () => {
     assert.equal(await frame.locator('.walker, .away, .busy').count(), 0)
@@ -87,7 +87,6 @@ async function check(scheme, width, locale) {
   }
   await frame.locator('.studio.in-view').waitFor()
   assert.equal(await toggle.isChecked(), true)
-  assert.equal(await frame.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true)
   assert.equal(await frame.locator('.near-arm').first().evaluate(el => getComputedStyle(el).animationName), 'tap')
   await waitForWalk()
   await toggle.press('Space')
@@ -107,12 +106,11 @@ async function check(scheme, width, locale) {
   await waitForWalk()
   await toggle.click()
   await stopped()
-  await frame.locator('#clearRoster').click()
-  await page.waitForFunction(() => window.saved?.roster === null)
-  await frame.locator('#rosterFile').setInputFiles({
-    name: 'roster.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(roster)),
-  })
-  await page.waitForFunction(() => window.saved?.roster?.kind === 'office-roster')
+  const replacement = { kind: roster.kind, teams: [{ id: 'a', members: [{ id: '1', name: 'Jordan', leader: true }] }] }
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), frame.locator('#rosterImportText').click()])
+  await chooser.setFiles({ name: 'roster.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(replacement)) })
+  await page.waitForFunction(() => window.saved?.roster?.teams[0].members[0].name === 'Jordan')
+  assert.equal(await frame.locator('.member').getAttribute('data-name'), 'Jordan')
   const previous = await page.evaluate(() => window.saved)
   const members = Array.from({ length: 240 }, (_, i) => ({ id: String(i), name: '李'.repeat(55), leader: i === 0 }))
   await frame.locator('#rosterFile').setInputFiles({
@@ -133,10 +131,6 @@ async function check(scheme, width, locale) {
     })
   }), 'Role bubbles must fit between the sign or previous row and the character’s head')
   await frame.locator('#viewMode').selectOption('conversations')
-  await frame.locator('.state-running').press('Enter')
-  await frame.locator('#favorite').click()
-  await frame.locator('#favoriteError').waitFor()
-  await frame.locator('#profileClose').click()
   await toggle.click()
   await frame.locator('#animationError').waitFor()
   assert.deepEqual(await page.evaluate(() => window.saved), previous)
@@ -147,7 +141,7 @@ async function check(scheme, width, locale) {
   await frame.locator('#refresh').click()
   await frame.waitForFunction(() => document.querySelectorAll('.state-running').length === 2)
   assert.equal(await frame.locator('.walker, .away').count(), 0)
-  assert.deepEqual(await page.evaluate(() => window.saved), roster)
+  assert.deepEqual(await page.evaluate(() => window.saved), replacement)
   await checkRosterRecovery(page, frame)
   assert.equal(await frame.evaluate(() => document.documentElement.scrollWidth), width)
   assert.deepEqual(errors, [])

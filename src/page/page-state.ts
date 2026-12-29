@@ -3,12 +3,17 @@ import { rosterState, type Roster } from './roster.ts'
 const limit = 32 * 1024
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
 
-export function readSettings(input: unknown) {
-  const wrapped = input && typeof input === 'object' && 'roster' in input ? input : undefined
+export function storedPreferences(input: unknown) {
+  return input && typeof input === 'object' && 'roster' in input ? input : undefined
+}
+
+export function readSettings(input: unknown, defaultAnimations = true) {
+  const wrapped = storedPreferences(input)
   const ids = wrapped && 'favorites' in wrapped && Array.isArray(wrapped.favorites) ? wrapped.favorites : []
+  const savedAnimations = wrapped && 'animations' in wrapped ? wrapped.animations !== false : undefined
   return {
     roster: wrapped ? wrapped.roster : input,
-    animations: !(wrapped && 'animations' in wrapped && wrapped.animations === false),
+    animations: savedAnimations ?? defaultAnimations,
     favorites: new Set<string>(ids.filter(id => typeof id === 'string' && id.trim())),
   }
 }

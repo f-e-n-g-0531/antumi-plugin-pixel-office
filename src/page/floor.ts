@@ -25,9 +25,9 @@ function studio(islands: string[]) {
   return `<section class="studio">${commons}<div class="desks">${islands.join('')}${nook}</div>${islands.length === 3 ? planter + planter : ''}</section>`
 }
 
-export function floorMarkup(text: (zh: string, en: string) => string, outfits?: ReadonlyMap<string, string>) {
-  function outfit(key: string) {
-    const code = outfits?.get(key)
+export function floorMarkup(text: (zh: string, en: string) => string, findOutfit?: (person: string, member: boolean) => string | undefined) {
+  function outfit(person: string, member: boolean) {
+    const code = findOutfit?.(person, member)
     return code ? ` data-outfit="${escapeHtml(code)}"` : ''
   }
   const labels = {
@@ -46,7 +46,7 @@ export function floorMarkup(text: (zh: string, en: string) => string, outfits?: 
     return `<button type="button" class="employee state-${status}"${available}
       aria-haspopup="dialog" aria-label="${escapeHtml(`${staff} · ${title} · ${labels[label]}${favorite ? text(' · 已关注', ' · Starred') : ''}`)}"
       ${favorite ? 'data-favorite' : ''}${conversation.taskId ? ' data-task' : ''}
-      data-person="${escapeHtml(conversation.id)}"${outfit('c:' + conversation.id)} data-name="${escapeHtml(staff)}" data-context="${escapeHtml(title)}"
+      data-person="${escapeHtml(conversation.id)}"${outfit(conversation.id, false)} data-name="${escapeHtml(staff)}" data-context="${escapeHtml(title)}"
       data-status="${labels[label]}" data-updated="${Number(conversation.updatedAt)}"
       data-pose="${status}" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
   }
@@ -75,7 +75,7 @@ export function floorMarkup(text: (zh: string, en: string) => string, outfits?: 
     const statusLabel = status === 'running' ? text('工作中', 'Working') : status === 'starting' ? text('启动中', 'Starting') : status === 'waiting' ? text('等待处理', 'Waiting') : status === 'failed' ? text('失败', 'Failed') : status === 'interrupted' ? text('中断', 'Interrupted') : text('空闲', 'Idle')
     const label = status ? `${role} · ${statusLabel}` : role
     return `<button type="button" class="${classes}" data-can-rest
-      aria-haspopup="dialog" aria-label="${name} · ${team} · ${escapeHtml(label)}" data-person="${escapeHtml(person)}"${outfit('m:' + person)}
+      aria-haspopup="dialog" aria-label="${name} · ${team} · ${escapeHtml(label)}" data-person="${escapeHtml(person)}"${outfit(person, true)}
       data-name="${name}" data-context="${team}" data-status="${escapeHtml(label)}" data-pose="${status ?? 'member'}" data-facing="${index % 2 ? 'left' : 'right'}"></button>`
   }
 

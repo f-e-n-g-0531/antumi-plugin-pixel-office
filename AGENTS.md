@@ -36,12 +36,15 @@
 | 宿主接口与数据 | `src/main.ts`、`src/office.ts` | `main.ts` 调用宿主，`office.ts` 定义页面数据契约。页面只经 `src/page/page.ts` 接入 SDK。 |
 | 会话、团队和语言 | `src/page/conversations.ts`、`roster.ts`、`locale.ts` | 规则保持可独立测试；状态判断和筛选使用同一规则；名单只保留必要字段。 |
 | 页面入口与交互 | `src/page/page.ts`、`view.ts`、`controls.ts` | `page.ts` 接入页面 SDK；`view.ts` 协调快照与渲染；`controls.ts` 管理视图、搜索和筛选。 |
-| 名单、详情和定位 | `roster-controls.ts`、`profile.ts`、`locate.ts` | 名单管理文件选择、保存和清除；详情按身份跟踪人物；定位管理搜索后的完整楼层和高亮。 |
+| DOM 查询 | `dom.ts` | 查找必需元素并校验类型，不持有页面状态或绑定交互。 |
+| 刷新反馈 | `sync-status.ts` | 显示忙碌、同步时间和失败提示，不发起宿主请求、不持有快照。 |
+| 页面存储 | `page-state.ts` | 识别历史名单和包装状态，编码偏好并校验大小；动画默认值由调用方提供。 |
+| 名单、详情和搜索跳转 | `roster-controls.ts`、`profile.ts`、`locate.ts` | 名单管理文件导入和替换；详情按身份跟踪人物；搜索跳转仅接收输入框和楼层，不更改筛选条件。 |
 | 房间和工位 | `floor.ts`、`rooms.ts`、`sprites.ts` | `floor.ts` 生成并转义动态标记；`rooms.ts` 管理可见性、尺寸监听和动画启停；`sprites.ts` 管理图形装卸和姿势。 |
 | 人物装扮 | `wardrobe.ts`、`wardrobe.svg` | 按身份确定配色和装扮；姿势之间共享搭配；只从预设列表引用部件。 |
 | 离座动画 | `breaks.ts`、`walk.ts` | `breaks.ts` 管理单间调度和设施占用并返回停止函数；`walk.ts` 管理路线、遮挡、停留和清理；动画不得修改会话状态。 |
 | 样式和素材 | `page.css`、`floor.css`、`desks.css`、`characters.css`、`profile.css`、SVG 文件 | 页面、场地、桌组、人物和详情样式分开维护；人物和家具图形分别放在对应 SVG 中；构建时合并为本地 CSS 和 HTML。 |
-| 预览功能 | `src/page/preview/` | 预览版功能必须通过独立构建入口和插件 ID 隔离，不得混入正式版。 |
+| 预览功能 | `src/page/preview/` | 预览版通过独立构建与插件 ID 隔离。装扮编辑器私有持有覆盖表，只向调用方提供查询和序列化结果；人物详情仅传递身份。 |
 
 页面文件默认位于 `src/page/`。模块名随职责变化，不要求每项功能都创建一套文件。
 

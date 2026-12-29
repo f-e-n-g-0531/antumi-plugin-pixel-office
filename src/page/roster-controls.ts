@@ -1,27 +1,25 @@
 import type { Team } from '../office'
-import { byId, control } from './controls.ts'
+import { byId, control } from './dom.ts'
 import type { OfficeLocale } from './locale'
 import { readRoster, restoreRoster, type Roster } from './roster.ts'
 
 export function bindRoster(
   text: OfficeLocale['text'],
   savedRoster: unknown,
-  persist: (value: Roster | null) => void,
+  persist: (value: Roster) => void,
   onChange: () => void,
 ) {
   const rosterFile = control('rosterFile', HTMLInputElement)
-  const importRoster = control('importRoster', HTMLButtonElement)
-  const clearRoster = control('clearRoster', HTMLButtonElement)
+  const importRoster = byId('rosterImportLabel')
+  const importText = byId('rosterImportText')
   const rosterError = byId('rosterError')
   const saveError = text('无法保存名单（上限 32 KiB），上次保存的数据未变。', 'Could not save roster (32 KiB limit). Previous saved data retained.')
-  clearRoster.textContent = text('清除名单', 'Clear roster')
   let teams: Team[] = []
   let roster: Roster | null = null
 
   function setRoster(value: Roster | null) {
     roster = value
-    importRoster.textContent = roster ? text('更新名单', 'Replace roster') : text('导入名单', 'Import roster')
-    clearRoster.hidden = !roster
+    importText.textContent = roster ? text('更新名单', 'Replace roster') : text('导入名单', 'Import roster')
     byId('rosterHint').textContent = roster
       ? text('状态按成员 ID 尝试匹配会话；未匹配成员显示角色图标。成员变动后请更新名单。', 'Status is best-effort matched by member ID; unmatched members show a role icon. Reimport after membership changes.')
       : text('Antumi 仅提供团队名称。可从「配置迁移」导出团队 JSON，导入后名单保存在本地。', 'Antumi supplies team names only. Export teams from Config transfer, then import the JSON to save a local roster.')
@@ -34,9 +32,7 @@ export function bindRoster(
     rosterError.textContent = text('请重新导入名单。', 'Please import the roster again.')
   }
 
-  importRoster.addEventListener('click', () => rosterFile.click())
-
-  function saveRoster(value: Roster | null) {
+  function saveRoster(value: Roster) {
     rosterError.textContent = ''
     try {
       persist(value)
@@ -48,10 +44,6 @@ export function bindRoster(
   }
 
   let revision = 0
-  clearRoster.addEventListener('click', () => {
-    revision++
-    saveRoster(null)
-  })
   rosterFile.addEventListener('change', async () => {
     const file = rosterFile.files?.[0]
     rosterFile.value = ''
@@ -80,7 +72,8 @@ export function bindRoster(
     },
     setTeams(visible: Team[]) {
       teams = visible
-      importRoster.disabled = !teams.length
+      importRoster.classList.toggle('disabled', !teams.length)
+      rosterFile.disabled = !teams.length
     },
   }
 }

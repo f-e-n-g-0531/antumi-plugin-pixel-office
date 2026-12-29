@@ -1,9 +1,11 @@
-import { byId } from '../controls.ts'
 import type { OfficeLocale } from '../locale'
+import { storedPreferences } from '../page-state.ts'
 import { isOutfit } from '../wardrobe.ts'
 
-export function bindStudio(text: OfficeLocale['text'], state: unknown, changed: () => void) {
-  const saved = state && typeof state === 'object' && 'roster' in state ? state : {}
+const outfitKey = (person: string, member: boolean) => `${member ? 'm' : 'c'}:${person}`
+
+export function bindStudio(text: OfficeLocale['text'], state: unknown, clock: HTMLElement, profileError: HTMLElement, changed: () => void) {
+  const saved = storedPreferences(state) ?? {}
   const outfits = new Map<string, string>()
   if ('outfits' in saved && Array.isArray(saved.outfits)) {
     for (const pair of saved.outfits) {
@@ -26,7 +28,7 @@ export function bindStudio(text: OfficeLocale['text'], state: unknown, changed: 
   scene.select.add(new Option(text('森林', 'Forest'), 'forest'))
   scene.select.add(new Option(text('海岸', 'Coast'), 'coast'))
   if ('scene' in saved && (saved.scene === 'forest' || saved.scene === 'coast')) scene.select.value = saved.scene
-  byId('clock').before(scene.label)
+  clock.before(scene.label)
   document.body.dataset.scene = scene.select.value
   scene.select.onchange = () => {
     document.body.dataset.scene = scene.select.value
@@ -52,12 +54,7 @@ export function bindStudio(text: OfficeLocale['text'], state: unknown, changed: 
     editor.append(label)
     return select
   })
-  const reset = document.createElement('button')
-  reset.type = 'button'
-  reset.className = 'refresh'
-  reset.textContent = text('恢复默认装扮', 'Reset appearance')
-  editor.append(reset)
-  byId('favoriteError').before(editor)
+  profileError.before(editor)
   let key = ''
   const defaults = '------'
   editor.onchange = () => {
@@ -66,19 +63,14 @@ export function bindStudio(text: OfficeLocale['text'], state: unknown, changed: 
     else if (isOutfit(code)) outfits.set(key, code)
     changed()
   }
-  reset.onclick = () => {
-    outfits.delete(key)
-    changed()
-  }
   return {
-    outfits,
-    customize(seat: HTMLButtonElement) {
-      const next = (seat.classList.contains('member') ? 'm:' : 'c:') + seat.dataset.person
+    findOutfit: (person: string, member: boolean) => outfits.get(outfitKey(person, member)),
+    customize(person: string, member: boolean) {
+      const next = outfitKey(person, member)
       if (key !== next) editor.open = false
       key = next
       const code = outfits.get(key) ?? defaults
       fields.forEach((field, i) => { if (field.value !== code[i]) field.value = code[i] })
-      reset.disabled = code === defaults
     },
     extras() {
       return {

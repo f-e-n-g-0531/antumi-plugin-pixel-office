@@ -135,7 +135,8 @@
   color: var(--pixel-muted);
   text-align: center;
 }
-.empty-art { margin-bottom: 12px; color: var(--pixel-purple); font-size: 42px; }
+.empty-art { margin-bottom: 12px; color: var(--pixel-purple); font-size: 42px; animation: empty-bob 2.4s steps(4) infinite; }
+@keyframes empty-bob { 50% { transform: translateY(-4px); } }
 .empty strong { display: block; color: var(--pixel-ink); font-size: 15px; }
 .empty span { display: block; margin-top: 6px; color: var(--pixel-muted); font-size: 12px; }
 

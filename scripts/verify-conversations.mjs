@@ -3,6 +3,7 @@ import { conversationList, sameConversations, transitions } from '../src/page/co
 import { readSettings, savedOffice } from '../src/page/page-state.ts'
 import { floorMarkup } from '../src/page/floor.ts'
 import { officeLocale } from '../src/page/locale.ts'
+import { officeMood, officePulse } from '../src/page/office-pulse.ts'
 
 const states = ['stopped', 'idle', 'interrupted', 'failed', 'waiting', 'starting', 'running', 'running']
 const conversations = states.map((state, i) => {
@@ -14,6 +15,10 @@ const conversations = states.map((state, i) => {
 })
 const list = conversationList(conversations)
 const all = list.matching('all', '')
+const pulseInput = { mode: 'conversations', total: list.total, active: list.active, waiting: list.waiting, attention: list.attention }
+const pulse = officePulse((zh, en) => en, pulseInput)
+assert.equal(officeMood(pulseInput), 'attention')
+assert.match(pulse, /Keyboards|waiting|Office radio|calm|first arrival/)
 assert.deepEqual(all.map(row => row.status), states.toReversed())
 assert.equal(all[0].conversation.id, '7')
 assert.equal(conversations[0].id, '0')
@@ -56,6 +61,8 @@ assert.equal(sameConversations([old], [{ ...old, taskId: 'new' }]), false)
 assert.equal(officeLocale('en').elapsed(60000, 240000), '3 minutes ago')
 const stored = { kind: 'office-seats', teams: [['a', [['x', '李']]]] }
 assert.equal(readSettings(stored).roster, stored)
+assert.equal(readSettings(stored, false).animations, false)
+assert.equal(readSettings({ animations: true, roster: stored }, false).animations, true)
 assert.equal(readSettings({ animations: false, roster: stored }).animations, false)
 assert.deepEqual(readSettings(savedOffice(null, false, stars)), { animations: false, favorites: stars, roster: null })
 assert.throws(() => savedOffice(null, true, new Set(['李'.repeat(11000)])), RangeError)

@@ -1,72 +1,72 @@
 import type { OfficeState } from '../office'
 import { agentStatuses, conversationList, sameConversations, transitions } from './conversations.ts'
-import { bindControls, byId } from './controls.ts'
+import { bindControls } from './controls.ts'
+import { byId } from './dom.ts'
 import { floorMarkup } from './floor.ts'
 import { officeLocale } from './locale.ts'
 import { bindRooms } from './rooms.ts'
 import { teamGroups, teamSummary, type Roster } from './roster.ts'
 import { bindRoster } from './roster-controls.ts'
 import { bindProfile } from './profile.ts'
-import { bindLocator } from './locate.ts'
+import { bindSearchJump } from './locate.ts'
 import { readSettings, savedOffice } from './page-state.ts'
 import { bindStudio } from './preview/studio.ts'
+import { officeMood, officePulse } from './office-pulse.ts'
+import { bindSyncStatus } from './sync-status.ts'
 
 declare const __PREVIEW__: boolean
 
 export function officeView(language: string, savedState: unknown, persist: (value: unknown) => void) {
   const locale = officeLocale(language)
   const { text, time } = locale
-  const studio = __PREVIEW__ ? bindStudio(text, savedState, () => {
+  const clock = byId('clock')
+  const profileError = byId('profileError')
+  const studio = __PREVIEW__ ? bindStudio(text, savedState, clock, profileError, () => {
     savePreferences()
     render()
   }) : undefined
-  const floor = floorMarkup(text, studio?.outfits)
+  const floor = floorMarkup(text, studio?.findOutfit)
   const office = byId('office')
-  const settings = readSettings(savedState)
-  const { favorites } = settings
-  const rooms = bindRooms(office, text, settings.animations)
+  const { roster: savedRoster, favorites, animations: initialAnimations } = readSettings(
+    savedState, !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  )
+  let animations = initialAnimations
+  const rooms = bindRooms(office, text, animations)
   const animationError = byId('animationError')
-  const favoriteError = byId('favoriteError')
-  document.body.classList.toggle('animations-off', !settings.animations)
-  const controls = bindControls(locale, render, settings.animations, enabled => {
-    settings.animations = enabled
+  document.body.classList.toggle('animations-off', !animations)
+  const controls = bindControls(locale, render, animations, enabled => {
+    animations = enabled
     document.body.classList.toggle('animations-off', !enabled)
     rooms.setAnimations(enabled)
     savePreferences()
   })
-  const refreshLocator = bindLocator(office, text, controls.restoreFloor)
-  const refreshProfile = bindProfile(office, locale, id => {
-    if (favorites.has(id)) favorites.delete(id)
-    else favorites.add(id)
-    conversations = undefined
-    savePreferences()
-    render()
-  }, studio?.customize)
-  const notice = byId('notice')
+  bindSearchJump(controls.searchInput, office)
+  const refreshProfile = bindProfile(office, locale, studio?.customize)
+  const sync = bindSyncStatus(office, locale)
+  const pulse = byId('officePulse')
   const activeCount = byId('activeCount')
   const waitingCount = byId('waitingCount')
   const staffCount = byId('staffCount')
   const teamCount = byId('teamCount')
   const leadCount = byId('leadCount')
   const matchCount = byId('matchCount')
-  const lastSync = byId('lastSync')
-  const clock = byId('clock')
+  const shell = byId('officeFrame')
   let snapshot: OfficeState | undefined
   let conversations: ReturnType<typeof conversationList> | undefined
   let statuses = new Map<string, import('./conversations.ts').MemberStatus>()
   function saveState(value: Roster | null) {
-    persist(savedOffice(value, settings.animations, favorites, studio?.extras()))
-    animationError.textContent = favoriteError.textContent = ''
+    persist(savedOffice(value, animations, favorites, studio?.extras()))
+    animationError.textContent = profileError.textContent = ''
   }
   function savePreferences() {
     try {
       saveState(roster.current())
       roster.clearSaveError()
     } catch {
-      animationError.textContent = favoriteError.textContent = text('设置仅本次有效，原有数据未被覆盖。', 'Session only. Previously saved data retained.')
+      animationError.textContent = profileError.textContent = text('设置仅本次有效，原有数据未被覆盖。', 'Session only. Previously saved data retained.')
     }
   }
-  const roster = bindRoster(text, settings.roster, saveState, () => {
+  const roster = bindRoster(text, savedRoster, saveState, () => {
     if (controls.mode() === 'teams') render()
   })
 
@@ -75,7 +75,7 @@ export function officeView(language: string, savedState: unknown, persist: (valu
     const focused = document.activeElement
     const { teams } = snapshot
     const query = controls.query()
-    matchCount.hidden = controls.mode() === 'teams'
+    matchCount.hidden = controls.mode() === 'teams' || (!query && controls.status() === 'all')
     if (controls.mode() === 'teams') {
       const groups = teamGroups(teams, roster.current(), controls.team(), query, statuses)
       const counts = teamSummary(groups)
@@ -86,6 +86,10 @@ export function officeView(language: string, savedState: unknown, persist: (valu
       staffCount.textContent = String(counts.seats ?? '—')
       teamCount.textContent = String(counts.teams)
       office.setAttribute('aria-label', text(`${counts.teams} 个团队`, `${counts.teams} teams`))
+      const mood = { mode: 'teams' as const, total: counts.seats ?? 0, active: 0, waiting: 0,
+        attention: 0, teams: counts.teams, missing: counts.missing, seats: counts.seats }
+      shell.dataset.mood = officeMood(mood)
+      pulse.textContent = officePulse(text, mood)
       rooms.render(floor.teams(groups, teams.length > 0))
     } else {
       conversations ??= conversationList(snapshot.conversations, favorites)
@@ -96,12 +100,16 @@ export function officeView(language: string, savedState: unknown, persist: (valu
       teamCount.textContent = String(teams.length)
       for (const key of ['attention', 'failed', 'interrupted'] as const) {
         byId(key + 'Count').textContent = String(conversations[key])
+        if (key !== 'attention') byId(key + 'Stat').hidden = conversations[key] === 0
       }
       matchCount.textContent = text('显示 ', 'Showing ') + `${rows.length} / ${conversations.total}`
       office.setAttribute('aria-label', text(`${rows.length} 位员工`, `${rows.length} staff members`))
+      const mood = { mode: 'conversations' as const, total: conversations.total, active: conversations.active,
+        waiting: conversations.waiting, attention: conversations.attention, favorites: conversations.favorites }
+      shell.dataset.mood = officeMood(mood)
+      pulse.textContent = officePulse(text, mood)
       rooms.render(rows.length ? floor.studios(rows) : [floor.empty(controls.status() !== 'all' || !!query)])
     }
-    refreshLocator()
     refreshProfile(focused)
   }
 
@@ -122,7 +130,7 @@ export function officeView(language: string, savedState: unknown, persist: (valu
     const teamsChanged = !snapshot || snapshot.teams.length !== teams.length
       || snapshot.teams.some((team, i) => team.id !== teams[i].id || team.name !== teams[i].name)
     const rowsChanged = !snapshot || !sameConversations(snapshot.conversations, state.conversations)
-    const changes = snapshot && live && settings.animations && controls.mode() === 'conversations' && rowsChanged
+    const changes = snapshot && live && animations && controls.mode() === 'conversations' && rowsChanged
       ? transitions(snapshot.conversations, state.conversations) : undefined
     live = !document.hidden
     snapshot = state
@@ -137,24 +145,20 @@ export function officeView(language: string, savedState: unknown, persist: (valu
     if (controls.mode() === 'teams' ? teamsChanged || rowsChanged : rowsChanged) render()
     else if (teamsChanged) teamCount.textContent = String(teams.length)
     if (changes?.size) rooms.react(changes)
-    lastSync.textContent = text(`上次同步 · ${time(state.generatedAt)}`, `Last sync · ${time(state.generatedAt)}`)
-    lastSync.className = 'last-sync'
-    notice.textContent = ''
+    sync.connected(state.generatedAt)
     clock.textContent = time(new Date())
   }
 
   const showError = (error: unknown) => {
     live = false
-    notice.textContent = text('暂时无法读取办公室数据。请稍后重试。', 'Could not read office data. Try again shortly.')
-    notice.className = 'notice error'
-    lastSync.textContent = snapshot
-      ? text('同步失败 · 显示上次数据', 'Sync failed · showing last data')
-      : text('同步失败 · 等待重试', 'Sync failed · waiting to retry')
-    lastSync.className = 'last-sync stale'
+    sync.stale(Boolean(snapshot))
     console.error(error)
   }
 
   renderClock()
   window.setInterval(renderClock, 30000)
-  return { update, showError, refreshButton: controls.refreshButton }
+  return {
+    update, showError, refreshButton: controls.refreshButton,
+    setBusy: sync.setBusy,
+  }
 }

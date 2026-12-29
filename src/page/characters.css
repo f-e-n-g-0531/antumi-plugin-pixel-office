@@ -66,12 +66,15 @@
 
 /* Keep the full button for keyboard access, but hit only the seated sprite. */
 .employee, .walker[data-rest=sofa] { pointer-events: none; }
+.employee:has(.scene[aria-hidden=true]) { opacity: .72; }
 .employee .seated, .walker[data-rest=sofa] :is(.body, .sitting) {
   pointer-events: visiblePainted;
   cursor: pointer;
 }
+/* The scene also contains the desk, chair and monitor. Only highlight the person. */
 .employee:is(:hover, :focus-visible) .seated,
 .walker:hover .body { filter: drop-shadow(0 0 2px white); }
+.employee:active .seated { filter: brightness(1.15); }
 
 .walker {
   position: absolute;
@@ -127,7 +130,6 @@
 .badge { transform: translate(18px, -16px) scale(.9); }
 .employee[data-facing=left] .badge { transform: translate(32px, -16px) scale(-.9,.9); }
 .away :is(.badge, .star) { display: none; }
-.located { outline: 3px solid #382454 !important; box-shadow: 0 0 0 6px #fff490; border-radius: 10px; }
 .walker[data-favorite]::before {
   content: '★'; position: absolute; left: 2%; top: 0; color: #ffe365;
   text-shadow: -1px 1px #282341, 1px -1px #282341; pointer-events: none;
@@ -143,5 +145,16 @@
   font: bold 14px/16px system-ui; width: 17px; top: -15px; left: 40%; position: absolute; pointer-events: none;
 }
 @keyframes react { 0%, 26% { filter: brightness(1.23); } 60%, 100% { filter: none; } }
+.office-frame[data-mood=working] .studio::after {
+  content: '✦';
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  color: #fff1a8;
+  opacity: .75;
+  animation: sparkle 1.4s steps(2) infinite;
+  pointer-events: none;
+}
+@keyframes sparkle { 50% { opacity: .25; transform: translateY(3px) scale(.8); } }
 @keyframes settle { from { transform: translateY(-4px); } }
 @keyframes sip { 32%, 70% { transform: translate(-2px, -1px) rotate(-40deg); } }

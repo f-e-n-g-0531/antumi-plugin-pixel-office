@@ -18,6 +18,7 @@ async function main() {
     }
     loading = true
     view.refreshButton.disabled = true
+    view.setBusy(true)
     do {
       queued = false
       try {
@@ -27,6 +28,7 @@ async function main() {
       }
     } while (queued)
     loading = false
+    view.setBusy(false)
     view.refreshButton.disabled = false
   }
 
